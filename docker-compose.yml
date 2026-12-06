@@ -1,0 +1,80 @@
+# Local production-like stack: PostgreSQL + web + background worker.
+# Usage: cp .env.example .env  (adjust as needed), then:
+#   docker compose up --build
+# The web app reads config from the environment; DATABASE_URL below points at
+# the compose Postgres so you can keep your real secrets out of this file.
+#
+# Values marked with ${VAR:?} are deliberately REQUIRED from .env: starting a
+# production-mode container without them would crash-loop anyway (the app's
+# own config validator refuses unsafe production settings), so failing fast
+# with a clear message is kinder than a wall of restart logs.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: organic
+      # Override in .env for anything beyond throwaway local testing.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-organic-local}
+      POSTGRES_DB: organic
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U organic"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build: .
+    env_file: .env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgresql+psycopg://organic:${POSTGRES_PASSWORD:-organic-local}@db:5432/organic
+      MEDIA_DIR: /data/media
+    volumes:
+      - media:/data/media
+    command: python -m alembic upgrade head
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgresql+psycopg://organic:${POSTGRES_PASSWORD:-organic-local}@db:5432/organic
+      MEDIA_DIR: /data/media
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?Set PUBLIC_BASE_URL (must be https:// in production) in .env}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?Set ALLOWED_HOSTS to your real domain(s) in .env}
+      SESSION_HTTPS_ONLY: ${SESSION_HTTPS_ONLY:-true}
+    ports:
+      - "8000:8000"
+    volumes:
+      - media:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgresql+psycopg://organic:${POSTGRES_PASSWORD:-organic-local}@db:5432/organic
+      MEDIA_DIR: /data/media
+      WORKER_EMAIL_INTERVAL_SECONDS: "30"
+      WORKER_HOUSEKEEPING_INTERVAL_SECONDS: "300"
+    volumes:
+      - media:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  media:

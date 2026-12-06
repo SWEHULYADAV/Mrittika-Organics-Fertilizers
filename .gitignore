@@ -1,0 +1,40 @@
+# Secrets and local environment
+.env
+.env.local
+.env.*.local
+.local-admin-credentials.txt
+
+# Database
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+# Pre-migration snapshots (e.g. organic.db.bak-pre-<revision>) hold real data
+*.db.bak*
+*.bak-pre-*
+
+# Uploaded media / generated content (not source code)
+var/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+.venv/
+.venv_test/
+venv/
+
+# Serena MCP (semantic code intelligence)
+# project.yml is versioned; personal overrides and caches stay local.
+.serena/project.local.yml
+.serena/cache/
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

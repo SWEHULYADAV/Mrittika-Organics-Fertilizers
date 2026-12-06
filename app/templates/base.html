@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="{{ locale|default('en') }}" data-primary-color="{{ site.primary_color }}" data-accent-color="{{ site.accent_color }}" data-theme="day" data-theme-mode="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ site.brand_name }}{% endblock %}</title>
+  {% if config.app_env != 'production' %}<meta name="robots" content="noindex,nofollow,noarchive">{% endif %}
+  <meta name="description" content="{% block description %}{{ site.brand_description }}{% endblock %}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.brand_name }}">
+  <meta property="og:title" content="{% block social_title %}{{ site.brand_name }}{% endblock %}">
+  <meta property="og:description" content="{% block social_description %}{{ site.brand_description }}{% endblock %}">
+  <meta property="og:url" content="{{ config.public_base_url.rstrip('/') }}{{ request.url.path }}">
+  <meta property="og:image" content="{{ config.public_base_url.rstrip('/') }}{{ url_for('static', path='img/brand-mark.svg').path }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ site.brand_name }}">
+  <meta name="twitter:description" content="{{ site.brand_description }}">
+  <meta name="theme-color" content="{{ site.primary_color }}">
+  <meta name="csrf-token" content="{{ csrf_token|default('') }}">
+  <link rel="canonical" href="{{ config.public_base_url.rstrip('/') }}{{ request.url.path }}">
+  <link rel="alternate" hreflang="en" href="{{ config.public_base_url.rstrip('/') }}{{ request.url.path|replace('/' ~ locale|default('en') ~ '/', '/en/', 1) }}">
+  {% if site.features.KANNADA_ENABLED %}<link rel="alternate" hreflang="kn" href="{{ config.public_base_url.rstrip('/') }}{{ request.url.path|replace('/' ~ locale|default('en') ~ '/', '/kn/', 1) }}">{% endif %}
+  {% if site.features.TELUGU_ENABLED %}<link rel="alternate" hreflang="te" href="{{ config.public_base_url.rstrip('/') }}{{ request.url.path|replace('/' ~ locale|default('en') ~ '/', '/te/', 1) }}">{% endif %}
+  <link rel="alternate" hreflang="x-default" href="{{ config.public_base_url.rstrip('/') }}{{ request.url.path|replace('/' ~ locale|default('en') ~ '/', '/en/', 1) }}">
+  <link rel="icon" href="{{ url_for('static', path='img/brand-mark.svg') }}" type="image/svg+xml">
+  <script nonce="{{ request.state.csp_nonce }}">(function(){try{var m=localStorage.getItem('farm-theme-mode')||'auto';var h=new Date().getHours();var t=m==='auto'?(h>=6&&h<19?'day':'night'):m;document.documentElement.dataset.themeMode=m;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t==='night'?'dark':'light';}catch(e){document.documentElement.dataset.theme='day';}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <style nonce="{{ request.state.csp_nonce }}">
+    @font-face { font-family: 'Noto Serif Kannada'; src: url('{{ url_for("static", path="fonts/NotoSerifKannada-600.woff2") }}') format('woff2'); font-weight: 600 700; font-display: swap; }
+    @font-face { font-family: 'Noto Sans Kannada'; src: url('{{ url_for("static", path="fonts/NotoSansKannada-400.woff2") }}') format('woff2'); font-weight: 400 500 600; font-display: swap; }
+    @font-face { font-family: 'Noto Serif Telugu'; src: url('{{ url_for("static", path="fonts/NotoSerifTelugu-600.woff2") }}') format('woff2'); font-weight: 600 700; font-display: swap; }
+    @font-face { font-family: 'Noto Sans Telugu'; src: url('{{ url_for("static", path="fonts/NotoSansTelugu-400.woff2") }}') format('woff2'); font-weight: 400 500 600; font-display: swap; }
+    :root { --font-heading: 'Playfair Display', ui-serif, Georgia, serif; --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; --font-mono: 'JetBrains Mono', ui-monospace, monospace; --font-heading-kn: 'Noto Serif Kannada', ui-serif, serif; --font-body-kn: 'Noto Sans Kannada', ui-sans-serif, system-ui, sans-serif; --font-heading-te: 'Noto Serif Telugu', ui-serif, serif; --font-body-te: 'Noto Sans Telugu', ui-sans-serif, system-ui, sans-serif; }
+    html[lang="kn"] { --font-heading: var(--font-heading-kn); --font-body: var(--font-body-kn); }
+    html[lang="te"] { --font-heading: var(--font-heading-te); --font-body: var(--font-body-te); }
+  </style>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/site.css') }}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/premium.css') }}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/fieldwork.css') }}?v={{ asset_version }}">
+  <style nonce="{{ request.state.csp_nonce }}">:root{--brand:{{ site.primary_color }};--accent:{{ site.accent_color }};--soil:{{ site.secondary_color }};--paper:{{ site.surface_color }};--ink:{{ site.text_color }};}</style>
+  {% if organization_schema %}<script type="application/ld+json" nonce="{{ request.state.csp_nonce }}">{{ organization_schema|tojson }}</script>{% endif %}
+  {% block structured_data %}{% endblock %}
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<div class="theme-transition" data-theme-transition aria-hidden="true"></div>
+<a class="skip-link" href="#main">{{ ui.nav.skip_to_content }}</a>
+<header class="site-header">
+  <div class="utility-bar">
+    <div class="container utility-bar__inner">
+      <div class="utility-list">
+        <span><svg class="utility-icon" aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-pin"></use></svg>{{ ui.nav.location_label }}</span>
+        {% if site.business_hours %}<span><svg class="utility-icon" aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-clock"></use></svg>{{ site.business_hours }}</span>{% endif %}
+      </div>
+      <div class="utility-list">
+        {% if site.primary_phone %}<a href="tel:+{{ site.primary_phone|phone_digits }}">{{ ui.nav.call_prefix }} {{ site.primary_phone }}</a>{% endif %}
+        {% if site.whatsapp_numbers %}<a href="https://wa.me/{{ site.whatsapp_numbers[0]|whatsapp_number }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>{% endif %}
+      </div>
+    </div>
+  </div>
+  <nav class="site-nav container" aria-label="Primary navigation">
+    <a class="brand" href="/{{ locale|default('en') }}/" aria-label="{{ site.brand_name }} home">
+      <img class="brand__mark" src="{{ url_for('static', path='img/brand-mark.svg') }}" alt="" width="44" height="44">
+      <span class="brand__text">
+        <span class="brand__name">{{ site.brand_name }}</span>
+        <span class="brand__tag">{{ site.tagline }}</span>
+      </span>
+    </a>
+    <div class="nav-links" id="primary-links" data-nav-links>
+      {% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}<a class="nav-link" href="/{{ locale|default('en') }}/shop">{{ ui.nav.products }}</a>
+      <a class="nav-link" href="/{{ locale|default('en') }}/shop?audience=farmers">{{ ui.nav.farmers }}</a>
+      <a class="nav-link" href="/{{ locale|default('en') }}/shop?audience=home_garden">{{ ui.nav.home_garden }}</a>{% endif %}
+      {% if site.features.WHOLESALE_ENABLED %}<a class="nav-link" href="/{{ locale|default('en') }}/wholesale/apply">{{ ui.nav.wholesale }}</a>{% endif %}
+      <a class="nav-link" href="/{{ locale|default('en') }}/contact">{{ ui.nav.contact }}</a>
+      {% if (site.features.STORE_ENABLED and site.features.RETAIL_ENABLED) or site.features.LAB_MODULE_ENABLED %}
+      <div class="nav-more" data-nav-more>
+        <button class="nav-link nav-more__toggle" type="button" aria-haspopup="true" aria-expanded="false" data-nav-more-toggle>{{ ui.nav.more }}<svg class="nav-more__arrow" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-more__menu" data-nav-more-menu hidden>
+          {% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}<a class="nav-more__item" href="/{{ locale|default('en') }}/product-finder">{{ ui.nav.product_finder }}</a>{% endif %}
+          {% if site.features.LAB_MODULE_ENABLED %}<a class="nav-more__item" href="/{{ locale|default('en') }}/quality/verify">{{ ui.nav.verify_batch }}</a>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="nav-actions">
+      <div class="theme-picker">
+        <button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle data-i18n-day="{{ ui.theme.day }}" data-i18n-night="{{ ui.theme.night }}" aria-label="{{ ui.theme.day }} / {{ ui.theme.night }}"><span class="theme-toggle__symbol" aria-hidden="true"></span><span data-theme-label>{{ ui.theme.day }}</span></button>
+        <div class="theme-menu" id="header-theme-menu" data-theme-menu hidden>
+          <button type="button" data-theme-option="auto" aria-pressed="true">{{ ui.theme.match_local_time }}</button>
+          <button type="button" data-theme-option="day" aria-pressed="false">{{ ui.theme.day_field }}</button>
+          <button type="button" data-theme-option="night" aria-pressed="false">{{ ui.theme.night_field }}</button>
+        </div>
+      </div>
+      {% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}<button class="nav-icon" type="button" aria-label="{{ ui.nav.open_search }}" aria-expanded="false" aria-controls="site-search-panel" data-search-toggle><svg class="nav-svg" aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-search"></use></svg></button>{% endif %}
+      {% if site.features.KANNADA_ENABLED or site.features.TELUGU_ENABLED %}
+      <div class="lang-picker" data-lang-picker>
+        <button class="lang-picker__toggle nav-icon" type="button" aria-expanded="false" aria-haspopup="true" aria-label="{{ ui.nav.change_language }}" data-lang-toggle>
+          <span class="lang-picker__current">{% if locale|default('en') == 'kn' %}ಕನ್ನಡ{% elif locale|default('en') == 'te' %}తెలుగు{% else %}EN{% endif %}</span>
+          <svg class="lang-picker__arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+            <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="lang-picker__menu" data-lang-menu hidden>
+          <a class="lang-picker__item {% if locale|default('en') == 'en' %}is-active{% endif %}" href="{{ locale_urls.en if locale_urls else '/en/' }}">
+            <span class="lang-picker__code">EN</span>
+            <span class="lang-picker__label">English</span>
+            {% if locale|default('en') == 'en' %}<span class="lang-picker__check" aria-hidden="true">✓</span>{% endif %}
+          </a>
+          {% if site.features.KANNADA_ENABLED %}
+          <a class="lang-picker__item {% if locale|default('en') == 'kn' %}is-active{% endif %}" href="{{ locale_urls.kn if locale_urls else '/kn/' }}">
+            <span class="lang-picker__code">KN</span>
+            <span class="lang-picker__label">ಕನ್ನಡ</span>
+            {% if locale|default('en') == 'kn' %}<span class="lang-picker__check" aria-hidden="true">✓</span>{% endif %}
+          </a>
+          {% endif %}
+          {% if site.features.TELUGU_ENABLED %}
+          <a class="lang-picker__item {% if locale|default('en') == 'te' %}is-active{% endif %}" href="{{ locale_urls.te if locale_urls else '/te/' }}">
+            <span class="lang-picker__code">TE</span>
+            <span class="lang-picker__label">తెలుగు</span>
+            {% if locale|default('en') == 'te' %}<span class="lang-picker__check" aria-hidden="true">✓</span>{% endif %}
+          </a>
+          {% endif %}
+        </div>
+        <select id="lang-select" class="sr-only" data-lang-select aria-label="{{ ui.nav.change_language }}">
+          <option value="{{ locale_urls.en if locale_urls else '/en/' }}" {% if locale|default('en') == 'en' %}selected{% endif %}>EN</option>
+          {% if site.features.KANNADA_ENABLED %}<option value="{{ locale_urls.kn if locale_urls else '/kn/' }}" {% if locale|default('en') == 'kn' %}selected{% endif %}>ಕನ್ನಡ</option>{% endif %}
+          {% if site.features.TELUGU_ENABLED %}<option value="{{ locale_urls.te if locale_urls else '/te/' }}" {% if locale|default('en') == 'te' %}selected{% endif %}>తెలుగు</option>{% endif %}
+        </select>
+      </div>
+      {% endif %}
+      {% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}<a class="nav-icon" href="/{{ locale|default('en') }}/customer/login" aria-label="Customer Account / Orders" title="Account / My Orders"><svg class="nav-svg" aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-user"></use></svg></a>
+      <a class="nav-icon" href="/{{ locale|default('en') }}/cart" aria-label="{{ ui.nav.open_cart }}">
+        <svg class="nav-svg" aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-bag"></use></svg><span class="cart-badge" data-cart-count hidden>0</span>
+      </a>{% endif %}
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-links" aria-label="{{ ui.nav.open_menu }}" data-nav-toggle><span class="nav-toggle__lines"></span></button>
+    </div>
+  </nav>
+</header>
+<div class="nav-overlay" data-nav-overlay></div>
+{% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}<div class="site-search-panel" id="site-search-panel" data-search-panel hidden>
+  <form class="container site-search-form" method="get" action="/{{ locale|default('en') }}/shop" role="search">
+    <label for="site-search-input">{{ ui.search.label }}</label>
+    <div class="site-search-row"><input id="site-search-input" type="search" name="q" autocomplete="off" placeholder="{{ ui.search.placeholder }}"><button class="btn" type="submit">{{ ui.search.search }}</button><button class="btn btn--secondary" type="button" data-search-close>{{ ui.search.close }}</button></div>
+  </form>
+</div>{% endif %}
+<main id="main">{% block content %}{% endblock %}</main>
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <a class="brand" href="/{{ locale|default('en') }}/">
+        <img class="brand__mark" src="{{ url_for('static', path='img/brand-mark.svg') }}" alt="" width="44" height="44">
+        <span class="brand__text"><span class="brand__name">{{ site.brand_name }}</span></span>
+      </a>
+      <p>{{ site.brand_description }}</p>
+      {% set social_icons = {'instagram': 'icon-instagram', 'facebook': 'icon-facebook', 'youtube': 'icon-youtube', 'whatsapp': 'icon-whatsapp'} %}
+      <div class="social-links">
+        {% for name, url in site.social_urls.items() %}{% if url %}<a class="social-link" href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'Follow on ' ~ name|title }}">{% if name in social_icons %}<svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#{{ social_icons[name] }}"></use></svg>{% else %}{{ name[:1]|upper }}{% endif %}</a>{% endif %}{% endfor %}
+        {% if site.whatsapp_numbers %}<a class="social-link" href="https://wa.me/{{ site.whatsapp_numbers[0]|whatsapp_number }}" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-whatsapp"></use></svg></a>{% endif %}
+      </div>
+    </div>
+    <div data-footer-section>
+      <h2><button class="footer-collapse" type="button" aria-expanded="false" data-footer-toggle>{{ ui.footer.shop_heading }}<svg class="footer-collapse__arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+      <div class="footer-links">
+        {% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}<a href="/{{ locale|default('en') }}/shop">{{ ui.footer.all_products }}</a>
+        <a href="/{{ locale|default('en') }}/shop?audience=farmers">{{ ui.footer.farmer_packs }}</a>
+        <a href="/{{ locale|default('en') }}/shop?audience=home_garden">{{ ui.footer.balcony_terrace }}</a><a href="/{{ locale|default('en') }}/product-finder">{{ ui.footer.product_finder }}</a>{% endif %}
+        {% if site.features.WHOLESALE_ENABLED %}<a href="/{{ locale|default('en') }}/wholesale/apply">{{ ui.footer.wholesale_programme }}</a>{% endif %}
+      </div>
+    </div>
+    <div data-footer-section>
+      <h2><button class="footer-collapse" type="button" aria-expanded="false" data-footer-toggle>{{ ui.footer.trust_heading }}<svg class="footer-collapse__arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+      <div class="footer-links">
+        {% if site.features.LAB_MODULE_ENABLED %}<a href="/{{ locale|default('en') }}/quality-lab">{{ ui.footer.quality_lab }}</a>{% endif %}
+        <a href="/{{ locale|default('en') }}/faq">{{ ui.footer.faq }}</a>
+        <a href="/{{ locale|default('en') }}/about">{{ ui.footer.about }}</a><a href="/{{ locale|default('en') }}/knowledge-centre">{{ ui.footer.knowledge_centre }}</a>
+        <a href="/{{ locale|default('en') }}/contact">{{ ui.footer.contact }}</a>
+        <a href="/{{ locale|default('en') }}/orders/track">{{ ui.footer.track_order }}</a>
+        {% if site.features.LAB_MODULE_ENABLED %}<a href="/{{ locale|default('en') }}/quality/verify">{{ ui.footer.verify_batch }}</a>{% endif %}
+        {% if site.features.WHOLESALE_ENABLED %}<a href="/{{ locale|default('en') }}/wholesale/login">{{ ui.footer.dealer_login }}</a>{% endif %}
+      </div>
+    </div>
+    <div data-footer-section>
+      <h2><button class="footer-collapse" type="button" aria-expanded="false" data-footer-toggle>{{ ui.footer.business_heading }}<svg class="footer-collapse__arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+      {% if site.primary_phone or site.primary_email or site.whatsapp_numbers %}
+      <p class="footer-contact-lines">
+        {% if site.primary_phone %}<a href="tel:+{{ site.primary_phone|phone_digits }}"><svg class="footer-icon" aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-phone"></use></svg>{{ site.primary_phone }}</a>{% endif %}
+        {% if site.primary_email %}{% if site.primary_phone %}<br>{% endif %}<a href="mailto:{{ site.primary_email }}"><svg class="footer-icon" aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-mail"></use></svg>{{ site.primary_email }}</a>{% endif %}
+        {% if site.whatsapp_numbers %}{% if site.primary_phone or site.primary_email %}<br>{% endif %}<a href="https://wa.me/{{ site.whatsapp_numbers[0]|whatsapp_number }}" target="_blank" rel="noopener noreferrer"><svg class="footer-icon" aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-whatsapp"></use></svg>WhatsApp</a>{% endif %}
+      </p>
+      {% endif %}
+      <p>{{ site.business_address }}</p>
+      <p>{{ site.service_area_note }}</p>
+    </div>
+  </div>
+  <div class="container footer__bottom">
+    <span>© <span data-current-year></span> {{ site.legal_business_name or site.brand_name }}. {{ ui.footer.copyright_note }}</span>
+    <span><a href="/{{ locale|default('en') }}/privacy">{{ ui.footer.privacy }}</a> · <a href="/{{ locale|default('en') }}/terms">{{ ui.footer.terms }}</a> · <a href="/{{ locale|default('en') }}/shipping-policy">{{ ui.footer.shipping }}</a> · <a href="/{{ locale|default('en') }}/returns-refunds">{{ ui.footer.returns }}</a> · <a href="/{{ locale|default('en') }}/accessibility">{{ ui.footer.accessibility }}</a> · <a href="/{{ locale|default('en') }}/image-credits">{{ ui.footer.image_credits }}</a></span>
+  </div>
+</footer>
+{% if site.features.CHARACTER_ENABLED and "/checkout" not in request.url.path %}
+<button class="guide-launcher" type="button" aria-expanded="false" aria-controls="guide-drawer" data-guide-toggle>
+  <img src="{{ url_for('static', path='img/character-guide.svg') }}" alt="" width="58" height="58"><span>{{ ui.guide.need_help }}</span>
+</button>
+<aside class="guide-drawer" id="guide-drawer" aria-labelledby="guide-title" data-guide-drawer data-locale="{{ locale|default('en') }}" data-bot-name="{{ site.character_name }}" hidden>
+  <div class="guide-drawer__head">
+    <div class="guide-avatar"><img src="{{ url_for('static', path='img/character-guide.svg') }}" alt="" width="76" height="76"></div>
+    <div class="guide-drawer__title">
+      <p class="eyebrow">{{ site.character_name }}</p>
+      <h2 id="guide-title">{{ ui.guide.title }}</h2>
+      <span class="guide-status" data-bot-status><i aria-hidden="true"></i>Website Guide</span>
+    </div>
+    <div class="guide-drawer__controls">
+      <button class="guide-reset" type="button" aria-label="Reset conversation" title="New chat" data-bot-reset>↺</button>
+      <button class="guide-close" type="button" aria-label="{{ ui.guide.close }}" data-guide-close>×</button>
+    </div>
+  </div>
+  <div class="guide-chat-body" data-bot-messages aria-live="polite">
+    <div class="guide-msg guide-msg--bot">
+      <p>{{ ui.guide.intro }}</p>
+      <div class="guide-msg__links">
+        {% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}<a href="/{{ locale|default('en') }}/product-finder">{{ ui.guide.find_pack_title }}</a>{% endif %}
+        {% if site.features.LAB_MODULE_ENABLED %}<a href="/{{ locale|default('en') }}/quality/verify">{{ ui.guide.batch_title }}</a>{% endif %}
+        <a href="/{{ locale|default('en') }}/orders/track">{{ ui.guide.track_title }}</a>
+        <a href="/{{ locale|default('en') }}/contact">{{ ui.guide.speak_title }}</a>
+      </div>
+    </div>
+  </div>
+  <div class="guide-prompts" data-bot-prompts aria-label="Quick questions">
+    <button type="button" data-bot-prompt="Which organic product is best for my crop or garden?">Recommend a pack</button>
+    <button type="button" data-bot-prompt="How do I verify a batch lab report?">Verify batch report</button>
+    <button type="button" data-bot-prompt="How do wholesale dealer rates work?">Wholesale rates</button>
+    <button type="button" data-bot-prompt="How do shipping and order tracking work?">Shipping &amp; orders</button>
+  </div>
+  <form class="guide-composer" data-bot-form>
+    <label class="sr-only" for="guide-chat-input">Ask a question about {{ site.brand_name }}</label>
+    <textarea id="guide-chat-input" data-bot-input rows="1" maxlength="1000" placeholder="Ask about products, crops, batches…"></textarea>
+    <button class="btn btn--accent guide-send" type="submit" data-bot-send aria-label="Send message">Send →</button>
+  </form>
+</aside>
+<div class="guide-overlay" data-guide-overlay hidden></div>
+{% endif %}
+{% if "/checkout" not in request.url.path %}<nav class="mobile-dock" aria-label="Mobile quick navigation">
+  <a href="/{{ locale|default('en') }}/"><span aria-hidden="true">⌂</span><small>{{ ui.mobile_dock.home }}</small></a>
+  {% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}<a href="/{{ locale|default('en') }}/shop"><span aria-hidden="true">▦</span><small>{{ ui.mobile_dock.shop }}</small></a><a href="/{{ locale|default('en') }}/product-finder"><span aria-hidden="true">◇</span><small>{{ ui.mobile_dock.finder }}</small></a><a href="/{{ locale|default('en') }}/cart"><span aria-hidden="true">◫</span><small>{{ ui.mobile_dock.cart }}</small></a>{% endif %}
+</nav>{% endif %}
+<div class="toast-region" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="{{ url_for('static', path='js/site.js') }}?v={{ asset_version }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

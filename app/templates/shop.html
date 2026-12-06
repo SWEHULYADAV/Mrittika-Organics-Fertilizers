@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.shop.meta_title_suffix }} — {{ site.brand_name }}{% endblock %}
+{% block description %}{{ ui.shop.meta_description }}{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container page-hero__inner"><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/{{ locale }}/">{{ ui.common.breadcrumb_home }}</a><span>{{ ui.shop.breadcrumb_current }}</span></nav><p class="eyebrow">{{ ui.shop.eyebrow }}</p><h1 class="page-title">{{ ui.shop.title }}</h1><p class="lead">{{ ui.shop.lead }}</p></div></div></section>
+<section class="section section--tight"><div class="container">
+  <button class="btn btn--secondary mobile-filter-toggle" type="button" aria-expanded="false" data-filter-toggle>{{ ui.shop.filters_toggle }}</button>
+  <div class="shop-layout">
+    <aside class="filter-panel" data-filter-panel>
+      <form method="get" class="stack">
+        <div class="filter-group"><label for="q"><strong>{{ ui.shop.search_label }}</strong></label><input id="q" type="search" name="q" value="{{ query }}" placeholder="{{ ui.shop.search_placeholder }}"></div>
+        <div class="filter-group"><label for="audience"><strong>{{ ui.shop.customer_type_label }}</strong></label><select id="audience" name="audience"><option value="">{{ ui.shop.all_shoppers }}</option><option value="farmers" {% if selected_audience=='farmers' %}selected{% endif %}>{{ ui.nav.farmers }}</option><option value="home_garden" {% if selected_audience=='home_garden' %}selected{% endif %}>{{ ui.nav.home_garden }}</option></select></div>
+        <div class="filter-group"><label for="category"><strong>{{ ui.shop.category_label }}</strong></label><select id="category" name="category"><option value="">{{ ui.shop.all_categories }}</option>{% for item in categories %}<option value="{{ item.slug }}" {% if selected_category==item.slug %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>
+        <label class="check-row"><input type="checkbox" name="in_stock" value="true" {% if in_stock %}checked{% endif %}>{{ ui.shop.in_stock_only }}</label>
+        <div class="filter-actions"><button class="btn btn--wide" type="submit">{{ ui.shop.apply_filters }}</button><a class="btn btn--secondary btn--wide" href="/{{ locale }}/shop">{{ ui.shop.clear_filters }}</a></div>
+      </form>
+    </aside>
+    <div>
+      <div class="shop-toolbar"><div><strong>{{ products|length }} {{ ui.shop.product_singular if products|length == 1 else ui.shop.product_plural }}</strong><p class="muted text-small">{{ ui.shop.catalogue_results_note }}</p></div></div>
+      <div class="product-grid">{% for product in products %}{% include "components/product_card.html" %}{% else %}<div class="empty-state empty-state--compact"><span class="empty-state__icon">⌕</span><h2>{{ ui.shop.empty_title }}</h2><p>{{ ui.shop.empty_body }}</p><a class="btn" href="/{{ locale }}/contact">{{ ui.shop.empty_cta }}</a></div>{% endfor %}</div>
+    </div>
+  </div>
+</div></section>
+{% endblock %}

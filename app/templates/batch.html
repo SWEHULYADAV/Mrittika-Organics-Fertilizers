@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Verify batch {{ batch.batch_code }} — {{ site.brand_name }}{% endblock %}
+{% block description %}Published laboratory records for batch {{ batch.batch_code }}.{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container page-hero__inner"><div><span class="verification-badge">✓ {{ ui.batch.published_badge }}</span><p class="eyebrow">{{ ui.batch.eyebrow }}</p><h1 class="page-title">{{ product.name }} · {{ batch.batch_code }}</h1><p class="lead">{{ ui.batch.lead }}</p></div><div class="batch-hero-mark" aria-hidden="true"><svg><use href="{{ url_for('static', path='img/icons.svg') }}#icon-lab"></use></svg></div></div></section>
+<section class="section section--tight"><div class="container container--narrow stack">
+{% for report in reports %}<article class="report-card">
+  <div class="batch-header"><div><p class="eyebrow">{{ ui.batch.report_prefix }} {{ report.report_number }}</p><h2>{{ ui.batch.lab_test_info }}</h2></div><span class="verification-badge">{{ ui.batch.version_prefix }} {{ report.version }}</span></div>
+  <p>{{ report.summary }}</p>
+  <div class="report-meta"><div class="report-meta__item"><small>{{ ui.batch.batch_label }}</small><strong>{{ batch.batch_code }}</strong></div><div class="report-meta__item"><small>{{ ui.batch.status_label }}</small><strong>{{ batch.status|title }}</strong></div><div class="report-meta__item"><small>{{ ui.batch.test_date_label }}</small><strong>{{ report.test_date or ui.batch.not_supplied }}</strong></div><div class="report-meta__item"><small>{{ ui.batch.report_date_label }}</small><strong>{{ report.report_date or ui.batch.not_supplied }}</strong></div></div>
+  <div class="table-wrap"><table><thead><tr><th>{{ ui.batch.th_parameter }}</th><th>{{ ui.batch.th_result }}</th><th>{{ ui.batch.th_unit }}</th></tr></thead><tbody>{% for row in report.parameters_json|fromjson %}<tr><td>{{ row.get('parameter','') }}</td><td>{{ row.get('result','') }}</td><td>{{ row.get('unit','') }}</td></tr>{% endfor %}</tbody></table></div>
+  {% if report.file_storage_key %}<div class="cluster report-download"><a class="btn" href="/{{ locale }}/quality/batch/{{ batch.public_token }}/reports/{{ report.id }}/download">{{ ui.batch.download_pdf }}</a><span class="text-small muted">{{ report.original_filename }} · {{ report.file_size }} bytes</span></div>{% endif %}
+  <div class="notice notice--info"><strong>{{ ui.batch.file_check_title }}</strong><p>SHA-256: <code class="checksum">{{ report.file_checksum_sha256 or ui.batch.file_missing }}</code></p></div>
+  <p class="muted">{{ ui.batch.disclaimer }}</p>
+</article>{% else %}<div class="empty-state"><span class="empty-state__icon"><svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-lab"></use></svg></span><h2>{{ ui.batch.empty_title }}</h2><p>{{ ui.batch.empty_body }}</p></div>{% endfor %}
+</div></section>
+{% endblock %}

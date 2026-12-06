@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Temporary problem · {{ site.brand_name }}{% endblock %}
+{% block content %}
+<section class="page-section error-page">
+  <div class="container empty-state">
+    <div class="empty-state__icon" aria-hidden="true">!</div>
+    <p class="eyebrow">Temporary problem</p>
+    <h1>We could not complete that request.</h1>
+    <p>Please try the action again or return to the home page. If the order confirmation page did not appear, do not assume the payment was successful.</p>
+    <div class="hero__actions">
+      <a class="btn" href="/{{ locale }}/">Return home</a>
+      <a class="btn btn--secondary" href="/{{ locale }}/contact">Contact support</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

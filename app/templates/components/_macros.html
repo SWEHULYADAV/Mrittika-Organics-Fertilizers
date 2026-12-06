@@ -1,0 +1,22 @@
+{# Reusable UI building blocks shared across templates.
+   Import in any template with: {% from "components/_macros.html" import section_head, btn %}
+   Keeping these here means one place to change when the design system evolves —
+   no template should hand-roll its own eyebrow/title header or button markup. #}
+
+{% macro section_head(eyebrow, title, lead=None, cta_text=None, cta_href=None, cta_style="link") %}
+<div class="section-head">
+  <div>
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <h2 class="section-title">{{ title }}</h2>
+    {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+  </div>
+  {% if cta_text and cta_href %}
+    {% if cta_style == "link" %}<a class="link-arrow" href="{{ cta_href }}">{{ cta_text }}</a>
+    {% else %}<a class="btn btn--secondary" href="{{ cta_href }}">{{ cta_text }}</a>{% endif %}
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro btn(text, href, style="primary", icon=None, target=None, extra_attrs="") %}
+<a class="btn {{ 'btn--accent' if style == 'primary' else 'btn--' + style }}" href="{{ href }}"{% if target %} target="{{ target }}" rel="noopener noreferrer"{% endif %} {{ extra_attrs }}>{{ text }}{% if icon %} <span aria-hidden="true">{{ icon }}</span>{% endif %}</a>
+{% endmacro %}

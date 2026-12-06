@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% from "components/_macros.html" import section_head %}
+{% block title %}{{ site.brand_name }} — {{ ui.home.meta_title_suffix }}{% endblock %}
+{% block description %}{{ ui.home.meta_description }}{% endblock %}
+{% block body_class %}home-page{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow">{{ ui.home.eyebrow }}</p>
+      <h1 class="display-title">{{ ui.home.hero_title_pre }} <em>{{ ui.home.hero_title_em }}</em></h1>
+      <p class="lead">{{ ui.home.lead }}</p>
+      <div class="hero__actions">
+        {% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}<a class="btn btn--accent" href="/{{ locale }}/shop">{{ ui.home.cta_view_products }} <span aria-hidden="true">→</span></a>{% endif %}
+        {% if site.whatsapp_numbers %}<a class="btn btn--whatsapp" href="https://wa.me/{{ site.whatsapp_numbers[0]|whatsapp_number }}?text={{ ui.home.whatsapp_message|urlencode }}" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-whatsapp"></use></svg> {{ ui.home.cta_whatsapp }}</a>{% endif %}
+        {% if site.features.WHOLESALE_ENABLED %}<a class="btn btn--secondary" href="/{{ locale }}/wholesale/apply">{{ ui.home.cta_dealer }}</a>{% endif %}
+      </div>
+
+    </div>
+    {% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}
+    <div class="hero-visual photo-carousel" data-photo-carousel aria-label="Photos from the field">
+      <ul class="photo-carousel__track">
+        <li class="photo-carousel__slide is-active" data-carousel-slide>
+          <img src="/media/content/farm/farm-plantation-rows.webp" width="1023" height="815" loading="eager" fetchpriority="high" alt="Lush green terraced plantation rows">
+          <div class="photo-carousel__caption"><strong>{{ ui.home.needs_eyebrow }}</strong> {{ ui.home.home_growers_title }}</div>
+        </li>
+        <li class="photo-carousel__slide" data-carousel-slide>
+          <img src="/media/content/farm/farm-compost-hands.webp" width="1024" height="678" loading="lazy" alt="Farmer tending healthy organic vegetable crops in mulched soil">
+        </li>
+        <li class="photo-carousel__slide" data-carousel-slide>
+          <img src="/media/content/farm/farm-paddy-fields.webp" width="1024" height="683" loading="lazy" alt="Lush green terraced paddy fields">
+        </li>
+        <li class="photo-carousel__slide" data-carousel-slide>
+          <img src="/media/content/farm/farm-garden-beds.webp" width="1024" height="682" loading="lazy" alt="Thriving leafy greens growing in dark organic compost">
+        </li>
+      </ul>
+      <button type="button" class="photo-carousel__arrow photo-carousel__arrow--prev" data-carousel-prev aria-label="Previous photo">‹</button>
+      <button type="button" class="photo-carousel__arrow photo-carousel__arrow--next" data-carousel-next aria-label="Next photo">›</button>
+      <div class="photo-carousel__dots" role="tablist" aria-label="Choose photo">
+        <button type="button" class="photo-carousel__dot is-active" data-carousel-dot role="tab" aria-selected="true" aria-label="Photo 1"></button>
+        <button type="button" class="photo-carousel__dot" data-carousel-dot role="tab" aria-selected="false" aria-label="Photo 2"></button>
+        <button type="button" class="photo-carousel__dot" data-carousel-dot role="tab" aria-selected="false" aria-label="Photo 3"></button>
+        <button type="button" class="photo-carousel__dot" data-carousel-dot role="tab" aria-selected="false" aria-label="Photo 4"></button>
+      </div>
+    </div>
+    {% else %}
+    <div class="hero-needs--empty">
+      <img src="{{ url_for('static', path='img/brand-mark.svg') }}" alt="" width="56" height="56">
+      <p><strong>{{ ui.home.hero_visual_caption_strong }}</strong> {{ ui.home.hero_visual_caption_body }}</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="trust-strip" aria-label="Customer assurances">
+  <div class="container trust-strip__grid">
+    <div class="trust-item"><span class="trust-item__icon"><svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-lab"></use></svg></span><span><strong>{{ ui.home.trust_report_title }}</strong><small>{{ ui.home.trust_report_body }}</small></span></div>
+    <div class="trust-item"><span class="trust-item__icon"><svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-lock"></use></svg></span><span><strong>{{ ui.home.trust_checkout_title }}</strong><small>{{ ui.home.trust_checkout_body }}</small></span></div>
+    <div class="trust-item"><span class="trust-item__icon"><svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-stock"></use></svg></span><span><strong>{{ ui.home.trust_stock_title }}</strong><small>{{ ui.home.trust_stock_body }}</small></span></div>
+    <div class="trust-item"><span class="trust-item__icon"><svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-dealer"></use></svg></span><span><strong>{{ ui.home.trust_dealer_title }}</strong><small>{{ ui.home.trust_dealer_body }}</small></span></div>
+  </div>
+</section>
+
+{% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}
+<section class="section catalogue-section">
+  <div class="container">
+    {{ section_head(ui.home.available_eyebrow, ui.home.available_title, lead=ui.home.available_lead, cta_text=ui.home.available_all_products, cta_href="/%s/shop"|format(locale), cta_style="secondary") }}
+    {% if products %}
+    <div class="card-carousel" aria-label="Products">
+      <div class="card-carousel__track">
+        {% for product in products[:3] %}{% include "components/product_card.html" %}{% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state"><h2>{{ ui.home.empty_state_title }}</h2><p>{{ ui.home.empty_state_body }}</p></div>
+    {% endif %}
+  </div>
+</section>
+
+{% endif %}
+
+
+{% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}
+<section class="section section--cream needs-section" aria-label="Shop by what you need">
+  <div class="container">
+    <p class="eyebrow">{{ ui.home.needs_eyebrow }}</p>
+    <div class="needs-band__grid">
+      <a class="hero-need-tile hero-need-tile--soil" href="/{{ locale }}/shop?q=soil">
+        <span class="hero-need-tile__icon" aria-hidden="true"><svg><use href="{{ url_for('static', path='img/icons.svg') }}#icon-soil"></use></svg></span>
+        <span class="hero-need-tile__label">{{ ui.home.need_soil_title }}</span>
+        <span class="hero-need-tile__arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="hero-need-tile hero-need-tile--root" href="/{{ locale }}/shop?q=root">
+        <span class="hero-need-tile__icon" aria-hidden="true"><svg><use href="{{ url_for('static', path='img/icons.svg') }}#icon-crop"></use></svg></span>
+        <span class="hero-need-tile__label">{{ ui.home.need_root_title }}</span>
+        <span class="hero-need-tile__arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="hero-need-tile hero-need-tile--compost" href="/{{ locale }}/shop?q=compost">
+        <span class="hero-need-tile__icon" aria-hidden="true"><svg><use href="{{ url_for('static', path='img/icons.svg') }}#icon-stock"></use></svg></span>
+        <span class="hero-need-tile__label">{{ ui.home.need_compost_title }}</span>
+        <span class="hero-need-tile__arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="hero-need-tile hero-need-tile--home" href="/{{ locale }}/shop?audience=home_garden">
+        <span class="hero-need-tile__icon" aria-hidden="true"><svg><use href="{{ url_for('static', path='img/icons.svg') }}#icon-pot"></use></svg></span>
+        <span class="hero-need-tile__label">{{ ui.home.need_home_title }}</span>
+        <span class="hero-need-tile__arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="audience-portal container" aria-label="Choose how you grow">
+  <div class="audience-grid">
+    <a class="audience-card" href="/{{ locale }}/shop?audience=farmers">
+      <span class="audience-card__icon" aria-hidden="true"><svg><use href="{{ url_for('static', path='img/icons.svg') }}#icon-crop"></use></svg></span>
+      <h2>{{ ui.home.audience_farm_title }}</h2>
+      <p>{{ ui.home.audience_farm_body }}</p>
+      <span class="link-arrow">{{ ui.home.audience_farm_link }}</span>
+    </a>
+    <a class="audience-card audience-card--garden" href="/{{ locale }}/shop?audience=home_garden">
+      <span class="audience-card__icon" aria-hidden="true"><svg><use href="{{ url_for('static', path='img/icons.svg') }}#icon-pot"></use></svg></span>
+      <h2>{{ ui.home.audience_garden_title }}</h2>
+      <p>{{ ui.home.audience_garden_body }}</p>
+      <span class="link-arrow">{{ ui.home.audience_garden_link }}</span>
+    </a>
+  </div>
+</section>
+{% endif %}
+
+
+
+{% if site.features.STORE_ENABLED and site.features.RETAIL_ENABLED %}
+<section class="section section--cream growers-section">
+  <div class="container real-photo-panel">
+    <div class="real-photo-panel__media">
+      <div class="photo-carousel" data-photo-carousel aria-label="Crops our formulations support">
+        <ul class="photo-carousel__track">
+          <li class="photo-carousel__slide is-active" data-carousel-slide>
+            <img src="/media/content/crops/crop-arecanut.webp" width="1080" height="1440" loading="lazy" alt="Ripe arecanut cluster on palm">
+            <div class="photo-carousel__caption"><strong>Arecanut</strong><p class="image-credit">Photo: Wikimedia Commons, CC BY-SA 4.0. <a class="image-credit-link" href="/{{ locale|default('en') }}/image-credits">Source &amp; licence</a></p></div>
+          </li>
+          <li class="photo-carousel__slide" data-carousel-slide>
+            <img src="/media/content/crops/crop-coconut.webp" width="1084" height="1440" loading="lazy" alt="Bunch of coconuts on a palm tree">
+            <div class="photo-carousel__caption"><strong>Coconut</strong><p class="image-credit">Photo: Wikimedia Commons, CC0 Public Domain. <a class="image-credit-link" href="/{{ locale|default('en') }}/image-credits">Source &amp; licence</a></p></div>
+          </li>
+          <li class="photo-carousel__slide" data-carousel-slide>
+            <img src="/media/content/crops/crop-pomegranate.webp" width="1080" height="1440" loading="lazy" alt="Pomegranate tree with ripe fruit">
+            <div class="photo-carousel__caption"><strong>Pomegranate</strong><p class="image-credit">Photo: Wikimedia Commons, CC BY-SA 4.0. <a class="image-credit-link" href="/{{ locale|default('en') }}/image-credits">Source &amp; licence</a></p></div>
+          </li>
+          <li class="photo-carousel__slide" data-carousel-slide>
+            <img src="/media/content/crops/crop-sugarcane.webp" width="1280" height="960" loading="lazy" alt="Sugarcane harvest in the field">
+            <div class="photo-carousel__caption"><strong>Sugarcane</strong><p class="image-credit">Photo: Wikimedia Commons, CC BY-SA 3.0. <a class="image-credit-link" href="/{{ locale|default('en') }}/image-credits">Source &amp; licence</a></p></div>
+          </li>
+          <li class="photo-carousel__slide" data-carousel-slide>
+            <img src="/media/content/crops/crop-coffee.webp" width="1280" height="960" loading="lazy" alt="Coffee cherries on a branch">
+            <div class="photo-carousel__caption"><strong>Coffee</strong><p class="image-credit">Photo: Wikimedia Commons, CC0 Public Domain. <a class="image-credit-link" href="/{{ locale|default('en') }}/image-credits">Source &amp; licence</a></p></div>
+          </li>
+        </ul>
+        <button type="button" class="photo-carousel__arrow photo-carousel__arrow--prev" data-carousel-prev aria-label="Previous crop">‹</button>
+        <button type="button" class="photo-carousel__arrow photo-carousel__arrow--next" data-carousel-next aria-label="Next crop">›</button>
+        <div class="photo-carousel__dots" role="tablist" aria-label="Choose crop">
+          <button type="button" class="photo-carousel__dot is-active" data-carousel-dot role="tab" aria-selected="true" aria-label="Arecanut"></button>
+          <button type="button" class="photo-carousel__dot" data-carousel-dot role="tab" aria-selected="false" aria-label="Coconut"></button>
+          <button type="button" class="photo-carousel__dot" data-carousel-dot role="tab" aria-selected="false" aria-label="Pomegranate"></button>
+          <button type="button" class="photo-carousel__dot" data-carousel-dot role="tab" aria-selected="false" aria-label="Sugarcane"></button>
+          <button type="button" class="photo-carousel__dot" data-carousel-dot role="tab" aria-selected="false" aria-label="Coffee"></button>
+        </div>
+      </div>
+    </div>
+    <div class="real-photo-panel__content"><p class="eyebrow">{{ ui.home.home_growers_eyebrow }}</p><h2 class="section-title">{{ ui.home.home_growers_title }}</h2><p class="lead">{{ ui.home.home_growers_lead }}</p><a class="btn btn--accent" href="/{{ locale }}/shop">{{ ui.home.home_growers_cta }}</a></div>
+  </div>
+</section>
+{% endif %}
+
+{% if site.features.LAB_MODULE_ENABLED %}
+<section class="lab-story section section--dark">
+  <div class="container lab-story__grid">
+    <div>
+      <p class="eyebrow">{{ ui.home.lab_eyebrow }}</p>
+      <h2 class="section-title">{{ ui.home.lab_title }}</h2>
+      <p class="lead">{{ ui.home.lab_lead }}</p>
+      <div class="hero__actions"><a class="btn btn--accent" href="/{{ locale }}/quality/verify">{{ ui.home.lab_cta_verify }}</a><a class="btn btn--secondary" href="/{{ locale }}/quality-lab">{{ ui.home.lab_cta_about }}</a></div>
+    </div>
+    <div class="lab-photo-frame">
+      <div class="photo-carousel" data-photo-carousel aria-label="Laboratory quality testing photos">
+        <ul class="photo-carousel__track">
+          {% for slide in lab_gallery %}
+          <li class="photo-carousel__slide {% if loop.first %}is-active{% endif %}" data-carousel-slide>
+            <img src="{{ slide.src }}" width="1280" height="960" loading="lazy" alt="{{ slide.title or 'Quality laboratory photograph' }}">
+            {% if slide.title %}<div class="photo-carousel__caption"><strong>{{ slide.title }}</strong> {{ slide.text }}</div>{% endif %}
+            {% if slide.credit %}<p class="image-credit">{{ slide.credit }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        <button type="button" class="photo-carousel__arrow photo-carousel__arrow--prev" data-carousel-prev aria-label="Previous lab photo">‹</button>
+        <button type="button" class="photo-carousel__arrow photo-carousel__arrow--next" data-carousel-next aria-label="Next lab photo">›</button>
+        <div class="photo-carousel__dots" role="tablist" aria-label="Choose lab photo">
+          {% for slide in lab_gallery %}
+          <button type="button" class="photo-carousel__dot {% if loop.first %}is-active{% endif %}" data-carousel-dot role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" aria-label="Lab photo {{ loop.index }}"></button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="lab-photo-note"><strong>{{ ui.home.lab_photo_strong }}</strong><span>{{ ui.home.lab_photo_span }}</span></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if site.features.WHOLESALE_ENABLED %}
+<section class="wholesale-band section">
+  <div class="container wholesale-band__grid">
+    <div><p class="eyebrow">{{ ui.home.wholesale_eyebrow }}</p><h2 class="section-title">{{ ui.home.wholesale_title }}</h2><p class="lead">{{ ui.home.wholesale_lead }}</p></div>
+    <div class="wholesale-points"><div class="wholesale-point"><strong>{{ ui.home.wholesale_point1_title }}</strong><span>{{ ui.home.wholesale_point1_body }}</span></div><div class="wholesale-point"><strong>{{ ui.home.wholesale_point2_title }}</strong><span>{{ ui.home.wholesale_point2_body }}</span></div><div class="wholesale-point"><strong>{{ ui.home.wholesale_point3_title }}</strong><span>{{ ui.home.wholesale_point3_body }}</span></div><a class="btn btn--accent btn--wide" href="/{{ locale }}/wholesale/apply">{{ ui.home.wholesale_cta }}</a></div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

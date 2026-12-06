@@ -1,0 +1,92 @@
+{% extends "admin/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block header_title %}Brand and platform settings{% endblock %}
+{% block content %}
+<div class="admin-page-head">
+  <div><p class="eyebrow">Central configuration</p><h2>Public brand, contacts and features</h2><p>One controlled source updates the storefront, footer, metadata, invoices and support links.</p></div>
+  <a class="btn btn--secondary btn--small" href="/en/" target="_blank" rel="noopener">Preview storefront ↗</a>
+</div>
+<div class="settings-readiness">
+  <div><strong>Before production</strong><span>Replace every bracketed placeholder, demo product and draft policy.</span></div>
+  <div><strong>Theme safety</strong><span>Low-contrast color combinations are rejected server-side.</span></div>
+  <div><strong>Feature control</strong><span>Disabled modules disappear and reject direct access.</span></div>
+</div>
+<form method="post" class="stack" data-submit-lock enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <details class="admin-form-section" open><summary>Brand identity and accessible theme</summary><div class="admin-details__body"><div class="admin-form-grid">
+    <label>Brand name<input name="brand_name" value="{{ site.brand_name }}" required maxlength="120"></label>
+    <label>Legal business name<input name="legal_business_name" value="{{ site.legal_business_name }}" maxlength="180"></label>
+    <label class="span-2">Tagline<input name="tagline" value="{{ site.tagline }}" maxlength="180"></label>
+    <label>Primary brand color<input name="primary_color" type="color" value="{{ site.primary_color }}"><small>Must support white button text.</small></label>
+    <label>Soil / secondary color<input name="secondary_color" type="color" value="{{ site.secondary_color }}"></label>
+    <label>Accent color<input name="accent_color" type="color" value="{{ site.accent_color }}"><small>Must support dark button text.</small></label>
+    <label>Page surface<input name="surface_color" type="color" value="{{ site.surface_color }}"></label>
+    <label>Primary text<input name="text_color" type="color" value="{{ site.text_color }}"></label>
+    <label>Character name<input name="character_name" value="{{ site.character_name }}" maxlength="120"></label>
+  </div></div></details>
+
+  <details class="admin-form-section" open><summary>Contact, WhatsApp and registered details</summary><div class="admin-details__body"><div class="admin-form-grid">
+    <label>Primary phone<input name="primary_phone" value="{{ site.primary_phone }}" required autocomplete="tel"></label>
+    <label class="span-2">Additional phones, one per line<textarea name="additional_phones" rows="4">{{ site.support_phones[1:]|join('\n') }}</textarea></label>
+    <label>Primary email<input name="primary_email" type="email" value="{{ site.primary_email }}" required autocomplete="email"></label>
+    <label class="span-2">Additional emails, one per line<textarea name="additional_emails" rows="4">{{ site.support_emails[1:]|join('\n') }}</textarea></label>
+    <label class="span-2">WhatsApp numbers, one per line<textarea name="whatsapp_numbers" rows="4">{{ site.whatsapp_numbers|join('\n') }}</textarea><small>Use country code and digits only where possible.</small></label>
+    <label class="span-2">Business address<textarea name="business_address" rows="4">{{ site.business_address }}</textarea></label>
+    <label>Business hours<input name="business_hours" value="{{ site.business_hours }}"></label>
+    <label>GSTIN<input name="gstin" value="{{ site.gstin }}" maxlength="20"></label>
+    <label>Supplier state<input name="state" value="{{ site.state }}" required maxlength="100"></label>
+    <label>GST state code<input name="supplier_state_code" value="{{ site.supplier_state_code }}" required pattern="[0-9]{2}" maxlength="2"></label>
+  </div></div></details>
+
+  <details class="admin-form-section" open><summary>Homepage quality-lab photos</summary><div class="admin-details__body">
+    <p class="muted">These three photos appear in the "We don't just talk. We test." carousel on the home page. Upload a new file to replace a slot; leave it empty to keep the current photo. Landscape images around 1600&nbsp;px wide look best.</p>
+    <div class="admin-form-grid">
+      {% for slide in lab_gallery %}
+      <label>Lab photo {{ loop.index }} — current: {{ slide.src.split('/')|last }}
+        {% if slide.src %}<img src="{{ slide.src }}" alt="" width="120" class="admin-lab-thumb">{% endif %}
+        <input type="file" name="lab_photo_{{ loop.index }}" accept="image/webp,image/jpeg,image/png">
+      </label>
+      {% endfor %}
+    </div>
+  </div></details>
+
+  <details class="admin-form-section" open><summary>GST invoice and letterhead</summary><div class="admin-details__body"><div class="admin-form-grid">
+    <label>Invoice series prefix<input name="invoice_prefix" value="{{ site.invoice_prefix }}" required pattern="[A-Za-z0-9/-]{1,12}" maxlength="12"><small>Financial year is appended automatically.</small></label>
+    <label>Letterhead logo URL<input name="invoice_logo_url" type="url" value="{{ site.invoice_logo_url }}" placeholder="https://..."></label>
+    <label>Authorized signatory<input name="authorized_signatory" value="{{ site.authorized_signatory }}" maxlength="120"></label>
+    <label class="span-2">Invoice terms<textarea name="invoice_terms" rows="3" maxlength="1000">{{ site.invoice_terms }}</textarea></label>
+    <label class="span-2">Optional bank / UPI details<textarea name="bank_details" rows="3" maxlength="1000">{{ site.bank_details }}</textarea></label>
+    <label class="check-row"><input type="checkbox" name="reverse_charge_applicable" value="true" {% if site.reverse_charge_applicable %}checked{% endif %}>GST payable under reverse charge</label>
+    <label class="check-row"><input type="checkbox" name="invoice_configuration_verified" value="true" {% if site.invoice_configuration_verified %}checked{% endif %}><span><strong>CA-reviewed configuration</strong><small>Only enable after the legal and GST particulars above are verified.</small></span></label>
+  </div><div class="notice notice--warning"><strong>Safety gate</strong><p>Until verified and complete, customer documents remain Order Summaries and are never labelled Tax Invoice.</p></div></div></details>
+
+  <details class="admin-form-section"><summary>Social profiles</summary><div class="admin-details__body"><div class="admin-form-grid">
+    <label>Instagram<input name="instagram_url" type="url" value="{{ site.social_urls.instagram }}" placeholder="https://..."></label>
+    <label>Facebook<input name="facebook_url" type="url" value="{{ site.social_urls.facebook }}" placeholder="https://..."></label>
+    <label>YouTube<input name="youtube_url" type="url" value="{{ site.social_urls.youtube }}" placeholder="https://..."></label>
+    <label>LinkedIn<input name="linkedin_url" type="url" value="{{ site.social_urls.linkedin }}" placeholder="https://..."></label>
+    <label>X / Twitter<input name="x_url" type="url" value="{{ site.social_urls.x }}" placeholder="https://..."></label>
+  </div></div></details>
+
+  <details class="admin-form-section"><summary>Payments</summary><div class="admin-details__body"><div class="admin-form-grid">
+    <label>Manual UPI ID<input name="manual_upi_id" value="{{ site.manual_upi_id }}" autocomplete="off"></label>
+    <label>UPI payee name<input name="manual_upi_payee_name" value="{{ site.manual_upi_payee_name }}"></label>
+    <label class="check-row"><input type="checkbox" name="cod_enabled" value="true" {% if flags.COD_ENABLED %}checked{% endif %}>Cash on delivery</label>
+    <label class="check-row"><input type="checkbox" name="manual_upi_enabled" value="true" {% if flags.MANUAL_UPI_ENABLED %}checked{% endif %}>Manual UPI pending-verification flow</label>
+  </div><div class="notice notice--warning"><strong>No screenshot equals payment success</strong><p>Manual UPI remains pending until an authorised administrator verifies the reference.</p></div></div></details>
+
+  <details class="admin-form-section" open><summary>Feature flags</summary><div class="admin-details__body"><div class="feature-toggle-grid">
+    <label class="feature-toggle"><input type="checkbox" name="store_enabled" value="true" {% if flags.STORE_ENABLED %}checked{% endif %}><span><strong>Storefront commerce</strong><small>Master switch for public shop routes</small></span></label>
+    <label class="feature-toggle"><input type="checkbox" name="retail_enabled" value="true" {% if flags.RETAIL_ENABLED %}checked{% endif %}><span><strong>Retail ordering</strong><small>Cart, checkout and product finder</small></span></label>
+    <label class="feature-toggle"><input type="checkbox" name="wholesale_enabled" value="true" {% if flags.WHOLESALE_ENABLED %}checked{% endif %}><span><strong>Wholesale module</strong><small>Applications, approved prices and quotes</small></span></label>
+    <label class="feature-toggle"><input type="checkbox" name="lab_enabled" value="true" {% if flags.LAB_MODULE_ENABLED %}checked{% endif %}><span><strong>Laboratory module</strong><small>Draft, approval and public reports</small></span></label>
+    <label class="feature-toggle"><input type="checkbox" name="batch_verification_enabled" value="true" {% if flags.BATCH_VERIFICATION_ENABLED %}checked{% endif %}><span><strong>Batch verification</strong><small>Public token and batch-code lookup</small></span></label>
+    <label class="feature-toggle"><input type="checkbox" name="kannada_enabled" value="true" {% if flags.KANNADA_ENABLED %}checked{% endif %}><span><strong>Kannada routes</strong><small>Keep off until verified translations exist</small></span></label>
+    <label class="feature-toggle"><input type="checkbox" name="telugu_enabled" value="true" {% if flags.TELUGU_ENABLED %}checked{% endif %}><span><strong>Telugu routes</strong><small>Machine-assisted first pass; keep off until a native speaker reviews it</small></span></label>
+    <label class="feature-toggle"><input type="checkbox" name="character_enabled" value="true" {% if flags.CHARACTER_ENABLED %}checked{% endif %}><span><strong>Brand character</strong><small>Reusable guide and future AI identity</small></span></label>
+    <label class="feature-toggle"><input type="checkbox" name="ai_enabled" value="true" {% if flags.AI_ASSISTANT_ENABLED %}checked{% endif %}><span><strong>AI architecture flag</strong><small>Does not enable an ungrounded public chatbot</small></span></label>
+  </div><div class="notice notice--warning"><strong>AI remains non-authoritative</strong><p>Pricing, dosage, lab, inventory and order facts always come from deterministic approved services.</p></div></div></details>
+
+  <div class="admin-form-actions admin-save-bar"><button class="btn btn--accent" type="submit" data-loading-text="Validating and saving…">Save and publish settings</button><span>Changes are audited and applied centrally.</span></div>
+</form>
+{% endblock %}

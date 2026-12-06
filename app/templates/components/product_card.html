@@ -1,0 +1,20 @@
+<article class="product-card">
+  <a class="product-card__media" href="/{{ locale }}/products/{{ product.slug }}" aria-label="{{ ui.product_card.view_prefix }} {{ product.name }}">
+    {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.image_alt or product.name }}" width="640" height="590" loading="lazy">
+    {% else %}<span class="product-card__fallback"><img src="{{ url_for('static', path='img/product-placeholder.svg') }}" alt="{{ ui.product_card.image_required_prefix }} {{ product.name }}" width="640" height="590" loading="lazy"></span>{% endif %}
+    <span class="product-card__badge">{{ ui.product_card.badge_both if product.audience == 'both' else (ui.product_card.badge_farmers if product.audience == 'farmers' else ui.product_card.badge_garden) }}</span>
+  </a>
+  <div class="product-card__body">
+    <span class="product-card__category">{{ product.category.name if product.category else ui.product_card.default_category }}</span>
+    <h3 class="product-card__title"><a href="/{{ locale }}/products/{{ product.slug }}">{{ product.name }}</a></h3>
+    <p class="product-card__desc">{{ product.short_description }}</p>
+    <div class="product-card__footer">
+      <div class="product-price">
+        {% if product.variants %}{{ product.variants|map(attribute='retail_price_minor')|min|money }}{% else %}{{ ui.product_card.price_pending }}{% endif %}
+        <small>{{ ui.product_card.checkout_note }}</small>
+      </div>
+      {% set available = stock_map.get(product.id, 0) if stock_map is defined else 0 %}
+      <span class="stock-indicator{% if available <= 0 %} stock-indicator--out{% endif %}">{{ ui.product_card.in_stock if available > 0 else ui.product_card.out_of_stock }}</span>
+    </div>
+  </div>
+</article>

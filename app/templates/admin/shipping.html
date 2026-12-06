@@ -1,0 +1,64 @@
+{% extends "admin/base.html" %}
+{% block title %}Shipping{% endblock %}
+{% block header_title %}Shipping and serviceability{% endblock %}
+{% block content %}
+<div class="admin-page-head"><div><p class="eyebrow">DETERMINISTIC DELIVERY RULES</p><h2>Pincode serviceability</h2><p>Checkout accepts an order only when its pincode belongs to an active zone. No browser-supplied shipping amount is trusted.</p></div></div>
+<div class="admin-grid admin-grid--2">
+  <section class="admin-card">
+    <div class="admin-card__head"><div><h3>Create or update a zone</h3><p>Use one pincode per line or separate with commas.</p></div></div>
+    <div class="admin-card__body">
+      <form method="post" action="/admin/shipping/zones" class="zone-form-grid" data-submit-lock>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        
+        <label class="field span-full">
+          <span>Zone name</span>
+          <input name="name" required maxlength="120" placeholder="Bengaluru local delivery">
+        </label>
+        
+        <label class="field span-full">
+          <span>Serviceable pincodes</span>
+          <textarea name="pincodes" required rows="4" placeholder="560001&#10;560002"></textarea>
+        </label>
+        
+        <label class="field">
+          <span>Flat shipping ₹</span>
+          <input name="flat_rate_rupees" value="0" inputmode="decimal" required>
+        </label>
+        
+        <label class="field">
+          <span>Free shipping from ₹</span>
+          <input name="free_shipping_threshold_rupees" value="0" inputmode="decimal" required>
+        </label>
+        
+        <label class="field">
+          <span>Minimum delivery days</span>
+          <input name="estimated_days_min" type="number" min="1" max="60" value="2" required>
+        </label>
+        
+        <label class="field">
+          <span>Maximum delivery days</span>
+          <input name="estimated_days_max" type="number" min="1" max="60" value="7" required>
+        </label>
+        
+        <div class="checkbox-group span-full">
+          <label class="check-row"><input type="checkbox" name="cod_enabled" value="true" checked> <span>COD permitted</span></label>
+          <label class="check-row"><input type="checkbox" name="local_pickup_enabled" value="true"> <span>Local pickup available</span></label>
+        </div>
+        
+        <div class="zone-form-actions span-full">
+          <button class="btn btn--primary" type="submit">Save zone</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <section class="admin-card">
+    <div class="admin-card__head"><div><h3>Configured zones</h3><p>Disable a zone to stop new checkout without deleting historical order references.</p></div></div>
+    <div class="admin-card__body stack">{% for zone in zones %}<article class="zone-card">
+      <div class="zone-card__head"><div><h4>{{ zone.name }}</h4><span class="status-pill {{ 'status-pill--success' if zone.is_active else 'status-pill--warning' }}">{{ 'Active' if zone.is_active else 'Disabled' }}</span></div><strong>{{ zone.flat_rate_minor|money }}</strong></div>
+      <p>{{ zone.pincodes|length }} pincodes · {{ zone.estimated_days_min }}–{{ zone.estimated_days_max }} days · COD {{ 'yes' if zone.cod_enabled else 'no' }}</p>
+      <div class="pincode-chips">{% for row in zone.pincodes[:20] %}<code>{{ row.pincode }}</code>{% endfor %}{% if zone.pincodes|length > 20 %}<span>+{{ zone.pincodes|length - 20 }} more</span>{% endif %}</div>
+      <form method="post" action="/admin/shipping/zones/{{ zone.id }}/toggle"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn--secondary btn--small" type="submit">{{ 'Disable' if zone.is_active else 'Enable' }}</button></form>
+    </article>{% else %}<div class="empty-state"><h3>No delivery zones</h3><p>Checkout will reject delivery until at least one active pincode is configured.</p></div>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

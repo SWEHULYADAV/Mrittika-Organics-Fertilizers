@@ -1,0 +1,16 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = [".venv", ".venv_test", "var", "artifacts", "dist"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "PIE", "RUF", "UP"]
+# FastAPI intentionally evaluates Depends/Form/File marker objects in signatures.
+ignore = ["B008", "RUF001"]
+
+[tool.ruff.lint.per-file-ignores]
+# Importing every ORM model here registers SQLAlchemy metadata for migrations.
+"app/database/models.py" = ["F401"]
+# These executable scripts intentionally add the repository root to sys.path before app imports.
+"scripts/*.py" = ["E402"]
+"tests/conftest.py" = ["E402"]

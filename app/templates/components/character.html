@@ -1,0 +1,6 @@
+<aside class="character character--{{ pose|default('greeting') }}" aria-label="{{ site.character_name }}">
+  <div class="character-2d">
+    <img src="{{ url_for('static', path='img/' ~ ('character-lab.svg' if pose|default('greeting') == 'lab' else 'character-guide.svg')) }}" width="320" height="360" alt="{{ site.character_name }}, {{ site.character_role }}">
+  </div>
+  {% if message %}<p class="character-message">{{ message }}</p>{% endif %}
+</aside>

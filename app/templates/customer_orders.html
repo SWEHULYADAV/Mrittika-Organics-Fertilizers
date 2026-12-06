@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.customer.orders_title }} — {{ site.brand_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero__inner">
+    <div>
+      <p class="eyebrow">{{ ui.customer.orders_eyebrow }}</p>
+      <h1 class="page-title">{{ ui.customer.orders_title }}</h1>
+      <p class="lead">{{ ui.customer.orders_lead }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    {% if not customer %}
+      <div class="notice notice--warning">
+        <strong>{{ ui.customer.sign_in_required }}</strong>
+        <p>{{ ui.customer.sign_in_prompt }} <a href="/{{ locale }}/customer/login">{{ ui.customer.login_title }}</a></p>
+      </div>
+    {% elif not orders %}
+      <div class="admin-card text-center customer-orders-empty">
+        <div class="customer-orders-empty__icon"><svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-stock"></use></svg></div>
+        <h2>{{ ui.customer.no_orders_title }}</h2>
+        <p class="muted">{{ ui.customer.no_orders_lead }} ({{ customer.phone or customer.email }}).</p>
+        <div class="customer-orders-empty__action">
+          <a class="btn btn--accent" href="/{{ locale }}/shop">{{ ui.customer.start_shopping }}</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="stack">
+        {% for order in orders %}
+          <div class="admin-card customer-order-card">
+            <div class="section-head customer-order-card__head">
+              <div>
+                <p class="eyebrow customer-order-card__eyebrow">{{ ui.customer.order_number_prefix }}{{ order.order_number }}</p>
+                <h3 class="customer-order-card__total">{{ order.total_minor|money }}</h3>
+                <p class="text-small muted">{{ ui.customer.placed_on_prefix }} {{ order.created_at.strftime('%d %b %Y, %I:%M %p') if order.created_at else '—' }}</p>
+              </div>
+              <div class="customer-order-card__status">
+                <span class="status-pill status-pill--success">{{ order.status|replace('_',' ')|title }}</span>
+                <span class="status-pill customer-order-card__payment">{{ order.payment_method|upper }} · {{ order.payment_status|title }}</span>
+              </div>
+            </div>
+
+            <div class="table-wrap customer-order-card__table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{{ ui.customer.item }}</th>
+                    <th>{{ ui.customer.package }}</th>
+                    <th>{{ ui.customer.qty }}</th>
+                    <th>{{ ui.customer.total }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in order.items %}
+                    <tr>
+                      <td><strong>{{ item.product_name }}</strong></td>
+                      <td>{{ item.variant_label }}</td>
+                      <td>{{ item.quantity }}</td>
+                      <td>{{ item.total_minor|money }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            {% if order.address %}
+              <p class="text-small muted"><strong>{{ ui.customer.delivered_to }}:</strong> {{ order.customer_name }}, {{ order.address }}, {{ order.city }}, {{ order.district }} - {{ order.pincode }}</p>
+            {% endif %}
+
+            <div class="cluster customer-order-card__footer">
+              <a class="btn btn--secondary btn--small" href="/{{ locale }}/orders/{{ order.tracking_token }}" target="_blank">{{ ui.customer.view_tax_invoice }}</a>
+              <a class="btn btn--ghost btn--small" href="https://api.whatsapp.com/send?text={{ ('Invoice for Order #' ~ order.order_number ~ ': ' ~ config.public_base_url.rstrip('/') ~ '/' ~ locale ~ '/bill/' ~ order.tracking_token)|urlencode }}" target="_blank" rel="noopener">{{ ui.customer.share_whatsapp }}</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

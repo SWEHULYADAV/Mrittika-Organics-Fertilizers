@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} — {{ site.brand_name }}{% endblock %}
+{% block description %}Private order status page for {{ order.order_number }}.{% endblock %}
+{% block content %}
+<section class="section"><div class="container">
+  <div class="order-confirmation">
+    <div>
+      <div class="order-confirmation__icon" aria-hidden="true">✓</div>
+      <p class="eyebrow">{{ ui.order.confirmed_eyebrow if order.status == "confirmed" else ui.order.recorded_eyebrow }}</p><h1 class="page-title">{{ order.order_number }}</h1>
+      <p class="lead">{{ ui.order.lead }}</p>
+      <div class="order-summary-grid">
+        <div class="order-summary-item"><small>{{ ui.order.status_label }}</small><strong>{{ order.status|replace('_',' ')|title }}</strong></div>
+        <div class="order-summary-item"><small>{{ ui.order.payment_label }}</small><strong>{{ order.payment_method|replace('_',' ')|upper }} · {{ order.payment_status|title }}</strong></div>
+        <div class="order-summary-item"><small>{{ ui.order.total_label }}</small><strong>{{ order.total_minor|money }}</strong></div>
+        {% if order.estimated_delivery_min %}<div class="order-summary-item"><small>{{ ui.order.estimated_delivery_label }}</small><strong>{{ order.estimated_delivery_min }}–{{ order.estimated_delivery_max }} {{ ui.order.working_days_suffix }}</strong></div>{% endif %}
+      </div>
+      {% if order.payment_method=='manual_upi' and order.payment_status!='paid' %}<div class="notice notice--warning"><strong>{{ ui.order.payment_pending_title }}</strong><p>{{ ui.order.payment_pending_body_prefix }} {{ order.payment_reference or ui.order.reference_not_supplied }} {{ ui.order.payment_pending_body_suffix }}</p></div>{% endif %}
+      {% if order.tracking_number %}<div class="notice notice--info"><strong>{{ ui.order.shipment_tracking_title }}</strong><p>{{ ui.order.carrier_label }}: {{ order.carrier_name }}<br>{{ ui.order.tracking_number_label }}: {{ order.tracking_number }}</p>{% if order.tracking_url %}<a class="btn btn--secondary btn--small" href="{{ order.tracking_url }}" target="_blank" rel="noopener noreferrer">{{ ui.order.track_on_carrier }}</a>{% endif %}</div>{% endif %}
+      <div class="cluster order-actions"><a class="btn" href="/{{ locale }}/orders/{{ order.tracking_token }}/document">{{ ui.order.view_print }}</a><a class="btn btn--secondary" href="/{{ locale }}/contact">{{ ui.order.get_support }}</a></div>
+    </div>
+    <div class="order-success-mark" aria-hidden="true"><svg><use href="{{ url_for('static', path='img/icons.svg') }}#icon-delivery"></use></svg><span>{{ ui.order.order_saved }}</span></div>
+  </div>
+
+  <div class="grid-2 section section--tight">
+    <section class="report-card"><h2>{{ ui.order.ordered_products }}</h2><div class="table-wrap"><table><thead><tr><th>{{ ui.order.th_product }}</th><th>{{ ui.order.th_package }}</th><th>{{ ui.order.th_qty }}</th><th>{{ ui.order.th_tax_included }}</th><th>{{ ui.order.th_total }}</th></tr></thead><tbody>{% for item in order.items %}<tr><td>{{ item.product_name }}</td><td>{{ item.variant_label }}<br><span class="muted text-small">{{ item.sku }}{% if item.hsn_code %} · HSN {{ item.hsn_code }}{% endif %}</span></td><td>{{ item.quantity }}</td><td>{{ item.tax_minor|money }}</td><td>{{ item.line_total_minor|money }}</td></tr>{% endfor %}</tbody></table></div>
+      <div class="order-totals"><span>{{ ui.order.subtotal }} <strong>{{ order.subtotal_minor|money }}</strong></span><span>{{ ui.order.shipping }} <strong>{{ order.shipping_minor|money }}</strong></span><span>{{ ui.order.included_tax }} <strong>{{ order.tax_minor|money }}</strong></span><span class="order-totals__grand">{{ ui.order.total }} <strong>{{ order.total_minor|money }}</strong></span></div>
+    </section>
+    <aside class="report-card"><h2>{{ ui.order.delivery_info }}</h2><p><strong>{{ order.customer_name }}</strong><br>{{ order.address }}<br>{{ order.city }}, {{ order.district }} — {{ order.pincode }}</p><p>{{ order.phone }}{% if order.alternate_phone %}<br>{{ order.alternate_phone }}{% endif %}{% if order.email %}<br>{{ order.email }}{% endif %}</p>{% if order.delivery_notes %}<p><strong>{{ ui.order.notes_label }}</strong> {{ order.delivery_notes }}</p>{% endif %}<div class="notice notice--info"><strong>{{ ui.order.privacy_title }}</strong><p>{{ ui.order.privacy_body }}</p></div></aside>
+  </div>
+
+  <section class="container--narrow"><p class="eyebrow">{{ ui.order.updates_eyebrow }}</p><h2 class="section-title">{{ ui.order.timeline_title }}</h2><div class="order-timeline">{% for event in order.histories %}<div class="timeline-item"><div><h3>{{ event.to_status|replace('_',' ')|title }}</h3><p>{{ event.note or ui.order.update_saved }} · {{ event.created_at }}</p></div></div>{% else %}<div class="timeline-item"><div><h3>{{ order.status|replace('_',' ')|title }}</h3><p>{{ ui.order.order_created }}</p></div></div>{% endfor %}</div></section>
+</div></section>
+{% endblock %}

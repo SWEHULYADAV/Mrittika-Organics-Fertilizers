@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="day" data-theme-mode="auto">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+  <title>Admin sign in · {{ site.brand_name }}</title>
+  <link rel="icon" href="{{ url_for('static', path='img/brand-mark.svg') }}" type="image/svg+xml">
+  <script nonce="{{ request.state.csp_nonce }}">(function(){try{var m=localStorage.getItem('farm-theme-mode')||'auto';var h=new Date().getHours();var t=m==='auto'?(h>=6&&h<19?'day':'night'):m;document.documentElement.dataset.themeMode=m;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t==='night'?'dark':'light';}catch(e){}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/site.css') }}?v={{ asset_version }}"><link rel="stylesheet" href="{{ url_for('static', path='css/admin.css') }}?v={{ asset_version }}"><link rel="stylesheet" href="{{ url_for('static', path='css/premium.css') }}?v={{ asset_version }}"><link rel="stylesheet" href="{{ url_for('static', path='css/admin-premium.css') }}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/fieldwork.css') }}?v={{ asset_version }}">
+  <style nonce="{{ request.state.csp_nonce }}">:root{--brand:{{ site.primary_color }};--accent:{{ site.accent_color }};}</style>
+</head>
+<body class="login-page">
+<div class="theme-transition" data-theme-transition aria-hidden="true"></div>
+<main class="login-shell">
+  <section class="login-story" aria-label="Business owner workspace introduction">
+    <div class="login-story__inner">
+      <div class="login-card__brand">
+        <img src="{{ url_for('static', path='img/brand-mark.svg') }}" width="54" height="54" alt="">
+        <div><strong>{{ site.brand_name }}</strong><span>Owner workspace</span></div>
+      </div>
+      <p class="eyebrow">Operations console</p>
+      <h1>Website, stock, and orders — one place.</h1>
+      <p class="login-story__lead">Manage catalogue packs, live batch inventory, customer orders, laboratory verification reports, and store settings.</p>
+      <ul class="login-features">
+        <li><svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-stock"></use></svg><span>Batch-level inventory locking &amp; stock tracking</span></li>
+        <li><svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-lab"></use></svg><span>Publish verified laboratory reports &amp; PDFs</span></li>
+        <li><svg aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-report"></use></svg><span>Order fulfilment, manual UPI &amp; GST invoices</span></li>
+      </ul>
+    </div>
+  </section>
+  <section class="login-card">
+    <div class="login-card__top">
+      <p class="eyebrow">Authorised access</p>
+      <div class="theme-picker login-theme-picker"><button class="theme-toggle" type="button" aria-expanded="false" aria-controls="login-theme-menu" data-theme-toggle><span class="theme-toggle__symbol" aria-hidden="true"></span><span data-theme-label>Auto</span></button><div class="theme-menu" id="login-theme-menu" data-theme-menu hidden><button type="button" data-theme-option="auto" aria-pressed="true">Match local time</button><button type="button" data-theme-option="day" aria-pressed="false">Day field</button><button type="button" data-theme-option="night" aria-pressed="false">Night field</button></div></div>
+    </div>
+    <h2>Admin login</h2>
+    <p class="muted">Sign in to manage products, orders, stock, and website content.</p>
+    {% if error %}<div class="notice notice--error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="stack login-form" data-submit-lock>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="login-field">
+        <span>Admin ID or Email</span>
+        <input type="text" name="email" required autocomplete="username" placeholder="admin">
+      </label>
+      <label class="login-field">
+        <span>Password</span>
+        <span class="login-password-wrap">
+          <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••" data-password-input>
+          <button class="login-password-toggle" type="button" data-toggle-password aria-label="Show password">Show</button>
+        </span>
+      </label>
+      <button class="btn btn--accent btn--wide login-submit" type="submit">Open admin panel →</button>
+    </form>
+    {% if config.local_demo_mode %}<div class="login-demo-note"><strong>Local development workspace</strong><span>Sign in with your configured local admin ID and password.</span></div>{% endif %}
+    <div class="login-card__foot"><a class="link-arrow" href="/en/">Back to storefront</a></div>
+  </section>
+</main>
+<script type="module" src="{{ url_for('static', path='js/site.js') }}?v={{ asset_version }}"></script>
+</body></html>

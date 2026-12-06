@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.product_finder.title }} · {{ site.brand_name }}{% endblock %}
+{% block description %}{{ ui.product_finder.description }}{% endblock %}
+{% block content %}
+<section class="page-hero page-hero--finder">
+  <div class="container page-hero__grid">
+    <div><p class="eyebrow">{{ ui.product_finder.eyebrow }}</p><h1 class="page-title">{{ ui.product_finder.heading }}</h1><p class="lead">{{ ui.product_finder.lead }}</p></div>
+    {% include "components/character.html" with context %}
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container finder-layout">
+    <form class="finder-form card" method="get" action="/{{ locale }}/product-finder">
+      <fieldset><legend>{{ ui.product_finder.step1_legend }}</legend><div class="choice-grid">
+        <label class="choice-card"><input type="radio" name="audience" value="farmers" {% if selected_audience == 'farmers' %}checked{% endif %}><span><strong>{{ ui.product_finder.farm_title }}</strong><small>{{ ui.product_finder.farm_body }}</small></span></label>
+        <label class="choice-card"><input type="radio" name="audience" value="home_garden" {% if selected_audience == 'home_garden' %}checked{% endif %}><span><strong>{{ ui.product_finder.home_title }}</strong><small>{{ ui.product_finder.home_body }}</small></span></label>
+      </div></fieldset>
+      <fieldset><legend>{{ ui.product_finder.step2_legend }}</legend><label class="field"><span>{{ ui.product_finder.need_question }}</span><select name="need" required><option value="">{{ ui.product_finder.choose_one }}</option><option value="soil-health" {% if selected_need == 'soil-health' %}selected{% endif %}>{{ ui.product_finder.need_soil }}</option><option value="composting" {% if selected_need == 'composting' %}selected{% endif %}>{{ ui.product_finder.need_compost }}</option><option value="root-support" {% if selected_need == 'root-support' %}selected{% endif %}>{{ ui.product_finder.need_root }}</option><option value="home-garden" {% if selected_need == 'home-garden' %}selected{% endif %}>{{ ui.product_finder.need_home }}</option></select></label></fieldset>
+      <button class="btn btn--wide" type="submit">{{ ui.product_finder.submit }}</button>
+      <p class="form-note">{{ ui.product_finder.note }}</p>
+    </form>
+    <div class="finder-results">
+      {% if searched %}<div class="section-head"><div><p class="eyebrow">{{ ui.product_finder.matches_eyebrow }}</p><h2 class="section-title">{{ ui.product_finder.matches_title }}</h2></div><span class="result-count">{{ products|length }} {{ ui.product_finder.result_singular if products|length == 1 else ui.product_finder.result_plural }}</span></div>
+      <div class="product-grid">{% for product in products %}{% include "components/product_card.html" %}{% else %}<div class="empty-state empty-state--compact"><div class="empty-state__icon" aria-hidden="true">?</div><h2>{{ ui.product_finder.empty_title }}</h2><p>{{ ui.product_finder.empty_body }}</p><a class="btn btn--secondary" href="/{{ locale }}/contact">{{ ui.product_finder.ask_help }}</a></div>{% endfor %}</div>
+      {% else %}<div class="finder-placeholder"><span class="finder-placeholder__ring" aria-hidden="true"></span><h2>{{ ui.product_finder.placeholder_title }}</h2><p>{{ ui.product_finder.placeholder_body }}</p></div>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

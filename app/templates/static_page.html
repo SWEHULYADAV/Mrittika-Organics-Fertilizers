@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ page.seo_title if page_record and page.seo_title else page.title }} — {{ site.brand_name }}{% endblock %}
+{% block social_title %}{{ page.title }} — {{ site.brand_name }}{% endblock %}
+{% block description %}{{ page.seo_description if page_record and page.seo_description else page.summary }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero__inner">
+    <div>
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/{{ locale }}/">{{ ui.common.breadcrumb_home }}</a><span aria-current="page">{{ page.title }}</span></nav>
+      <p class="eyebrow">{{ page.eyebrow }}</p>
+      <h1 class="page-title">{{ page.title }}</h1>
+      <p class="lead">{{ page.summary }}</p>
+    </div>
+    {% if page_slug=='quality-lab' %}<div class="page-hero-photo"><img src="/static/img/lab/lab-indian-microbiology.webp" width="1280" height="960" loading="lazy" alt="Indian laboratory microbiologist checking culture plates in sterile biosafety hood"><small>{{ ui.static_page.lab_photo_note }}</small></div>{% endif %}
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container static-layout">
+    <div class="static-sections">
+      {% if page_record and page.is_legal %}<div class="notice notice--warning"><strong>{{ ui.static_page.review_required_title }}</strong><p>{{ ui.static_page.review_required_body }}</p></div>
+      {% elif not page_record and page.review_notice %}<div class="notice notice--warning"><strong>{{ ui.static_page.review_before_launch_title }}</strong><p>{{ page.review_notice }}</p></div>{% endif %}
+      {% for section in page.sections %}
+        {% if section is mapping %}{% set heading=section.get('heading','') %}{% set body=section.get('body','') %}{% else %}{% set heading=section[0] %}{% set body=section[1] %}{% endif %}
+        {% if heading or body %}<article class="static-section prose"><h2>{{ heading }}</h2>{% for paragraph in body.split('\n') if paragraph.strip() %}<p>{{ paragraph }}</p>{% endfor %}</article>{% endif %}
+      {% endfor %}
+      {% if page_record %}<p class="content-version">{{ ui.static_page.version_note_prefix }} {{ page.version }} · {{ ui.static_page.version_note_middle }} {{ page.updated_at }}</p>{% endif %}
+    </div>
+    <aside class="sticky-aside">
+      <div class="contact-card"><p class="eyebrow">{{ ui.static_page.ask_eyebrow }}</p><h2>{{ ui.static_page.ask_title }}</h2><p>{{ ui.static_page.ask_body }}</p><a class="btn btn--wide" href="/{{ locale }}/contact">{{ ui.static_page.contact_us }}</a></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

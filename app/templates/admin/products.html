@@ -1,0 +1,216 @@
+{% extends "admin/base.html" %}
+{% block title %}Products{% endblock %}
+{% block header_title %}Catalogue management{% endblock %}
+{% block content %}
+<div class="admin-page-head">
+  <div><p class="eyebrow">Catalogue</p><h2>Products and package variants</h2><p>Create a product once, then manage multiple retail and wholesale package sizes. Need a new category first? <a href="/admin/categories">Manage categories</a>.</p></div>
+  <button class="btn btn--small" type="button" data-open-details="new-product">Add product</button>
+</div>
+
+<details class="admin-form-section" id="new-product" open><summary>Create product</summary><div class="admin-details__body">
+<form method="post" action="/admin/products" enctype="multipart/form-data" class="admin-form-grid" data-submit-lock>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <div class="span-3 admin-form-divider">Basics</div>
+  <label>Product name<input name="name" required></label>
+  <label>Category<select name="category_id">
+    <option value="">No category</option>
+    {% for category in categories %}<option value="{{ category.id }}" {% if not category.is_active %}disabled{% endif %}>{{ category.name }}{% if not category.is_active %} (inactive){% endif %}</option>{% endfor %}
+  </select></label>
+  <label>Who is it for?<select name="audience">
+    <option value="both">Farm + home garden</option>
+    <option value="farmers">Farmers</option>
+    <option value="home_garden">Home garden</option>
+  </select></label>
+  <label class="span-3">Short and full description<textarea name="description" required minlength="4" placeholder="Plain description customers will read on the product page"></textarea></label>
+
+  <div class="span-3 admin-form-divider">Thumbnail image</div>
+  <label>Upload a photo or animation<input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp,image/gif"><small>JPEG, PNG, WEBP or GIF. Safely decoded and optimised; animated GIFs become animated WebP.</small></label>
+  <label class="span-2">Or paste an image URL instead <span class="muted">optional — used only if no file is uploaded</span><input name="image_url" placeholder="/media/products/... or https://..."></label>
+
+  <div class="span-3 admin-form-divider">Packaging, SKU and price</div>
+  <label>Primary SKU<input name="sku" required placeholder="e.g. COMPOST-5KG"></label>
+  <label>Package quantity<input name="quantity" value="1" required inputmode="decimal"></label>
+  <label>Unit<select name="unit"><option>kg</option><option>g</option><option>L</option><option>ml</option><option>bag</option><option>packet</option><option>carton</option><option>tonne</option></select></label>
+  <label>Retail price ₹<input name="price_rupees" required inputmode="decimal" placeholder="e.g. 499"></label>
+  <label>MRP ₹ <span class="muted">optional, defaults to retail price</span><input name="mrp_rupees" inputmode="decimal"></label>
+  <label>Opening stock<input name="opening_stock" type="number" min="0" value="0"></label>
+  <label>Wholesale price ₹ <span class="muted">optional</span><input name="wholesale_price_rupees" inputmode="decimal"></label>
+  <label>Wholesale minimum order qty<input name="minimum_order_quantity" type="number" min="1" value="1"></label>
+  <label>Maximum order qty<input name="maximum_order_quantity" type="number" min="1" max="100000" value="999"></label>
+
+  <div class="span-3 admin-form-divider">Compliance and label data</div>
+  <label>Manufacturer<input name="manufacturer" maxlength="220"></label>
+  <label>Country of origin<input name="country_of_origin" value="India" maxlength="120"></label>
+  <label>HSN code<input name="hsn_code" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8"></label>
+  <label>GST rate %<input name="gst_rate_percent" value="0" inputmode="decimal"></label>
+  <label class="span-3">Regulatory review status<input name="regulatory_status" value="Review required" maxlength="120"></label>
+  <label class="span-3">Compatible crops <span class="muted">verified names only</span><textarea name="compatible_crops"></textarea></label>
+  <label class="span-3">Farming concerns <span class="muted">avoid unverified treatment claims</span><textarea name="farming_concerns"></textarea></label>
+  <label class="span-3">Composition<textarea name="composition">[REQUIRES VERIFIED LABEL DATA]</textarea></label>
+  <label class="span-3">Published benefits<textarea name="benefits">[REQUIRES VERIFIED BUSINESS DATA]</textarea></label>
+  <label class="span-3">Application method<textarea name="application_method">[REQUIRES VERIFIED LABEL DATA]</textarea></label>
+  <label class="span-3">Storage instructions<textarea name="storage_instructions" placeholder="Exact storage wording from the verified label"></textarea></label>
+  <label>Shelf life<input name="shelf_life" maxlength="120" placeholder="e.g. 24 months from manufacture"></label>
+  <label class="span-2">Image alt text<input name="image_alt" maxlength="300" placeholder="Describe the actual package image"></label>
+
+  <div class="span-3 admin-form-divider">Listing decision</div>
+  <label class="span-3">Initial status<select name="create_status"><option value="draft" selected>Save as draft (recommended)</option><option value="published">Publish now only if every required field is complete</option></select><small>Draft products never appear in the public catalogue. Publishing runs a strict readiness check.</small></label>
+
+  <div class="admin-form-actions span-3"><button class="btn" type="submit">Create product</button></div>
+</form>
+</div></details>
+
+<div class="admin-toolbar admin-filter-bar">
+  <label class="admin-search-field"><span>Search products</span><input type="search" placeholder="Name, SKU or category" data-admin-filter-input="products"></label>
+  <label><span>Status</span><select data-admin-filter-select="status"><option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></select></label>
+  <label><span>Category</span><select data-admin-filter-select="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.name|lower }}">{{ category.name }}</option>{% endfor %}</select></label>
+  <span class="admin-filter-count" data-admin-filter-count>Showing {{ products|length }}</span>
+</div>
+<form id="product-bulk-form" method="post" action="/admin/products/bulk" class="admin-bulk-bar" data-confirm="Apply this action to every selected product?">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label class="check-row"><input type="checkbox" data-select-all="product_ids"> Select visible</label>
+  <select name="action" required><option value="">Bulk action…</option><option value="draft">Move to draft</option><option value="published">Publish (readiness checked)</option><option value="archived">Archive</option><option value="category">Assign category</option></select>
+  <select name="category_id" aria-label="Bulk category"><option value="">No category</option>{% for category in categories if category.is_active %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}</select>
+  <button class="btn btn--small" type="submit">Apply</button><span data-selection-count>0 selected</span>
+</form>
+<div class="stack">
+{% for product in products %}
+<article class="admin-card product-admin-row" id="product-{{ product.id }}" data-admin-filter-row="products" data-filter-status="{{ product.status }}" data-filter-category="{{ product.category.name|lower if product.category else '' }}">
+  <label class="product-select"><input type="checkbox" name="product_ids" value="{{ product.id }}" form="product-bulk-form" aria-label="Select {{ product.name }}"></label>
+  <div class="product-admin-row__media">
+    {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.image_alt or product.name }}" width="140" height="140">
+    {% else %}<img src="{{ url_for('static', path='img/product-placeholder.svg') }}" alt="" width="140" height="140">{% endif %}
+  </div>
+  <div class="admin-card__body">
+    <div class="admin-card__head">
+      <div>
+        <div class="cluster">
+          <span class="status-badge {% if product.status=='published' %}status-badge--success{% elif product.status=='archived' %}status-badge--danger{% else %}status-badge--warning{% endif %}">{{ product.status }}</span>
+          {% if product.is_featured %}<span class="status-badge status-badge--info">Featured</span>{% endif %}
+          {% if product.category %}<span class="status-badge">{{ product.category.name }}</span>{% endif %}
+        </div>
+        <h2>{{ product.name }}</h2>
+        <p>{{ product.short_description }}</p>
+      </div>
+      <div class="admin-actions">
+        {% if product.status=='published' %}
+        <a class="btn btn--secondary btn--small" href="/en/products/{{ product.slug }}" target="_blank" rel="noopener">View</a>
+        <form method="post" action="/admin/products/{{ product.id }}/archive" data-confirm="Archive this product and deactivate its variants?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn--danger btn--small">Archive</button></form>
+        {% elif product.status=='archived' %}
+        <form method="post" action="/admin/products/{{ product.id }}/restore"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn--small">Restore</button></form>
+        {% else %}
+        <a class="btn btn--secondary btn--small" href="#product-{{ product.id }}">Review draft</a>
+        {% endif %}
+        {% if product.status != 'published' %}<form method="post" action="/admin/products/{{ product.id }}/delete" data-confirm="Permanently delete this unused product? Products connected to stock, carts, orders or lab reports will be archived instead."><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn--danger btn--small">Delete</button></form>{% endif %}
+      </div>
+    </div>
+
+    {% if product.status != 'archived' %}
+    <div class="notice {% if listing_issues.get(product.id) %}notice--warning{% else %}notice--success{% endif %}">
+      <strong>Public listing readiness</strong>
+      {% if listing_issues.get(product.id) %}
+      <ul>{% for issue in listing_issues.get(product.id) %}<li>{{ issue }}</li>{% endfor %}</ul>
+      {% else %}<p>Required catalogue, compliance, image and active-variant checks are complete.</p>{% endif %}
+      <form method="post" action="/admin/products/{{ product.id }}/status" class="admin-inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% if product.status == 'published' %}<input type="hidden" name="status" value="draft"><button class="btn btn--secondary btn--small">Unlist to draft</button>
+        {% else %}<input type="hidden" name="status" value="published"><button class="btn btn--small" {% if listing_issues.get(product.id) %}disabled{% endif %}>Publish product</button>{% endif %}
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="variant-admin-grid">
+      {% for variant in product.variants %}
+      <form class="variant-admin-card" method="post" action="/admin/products/{{ product.id }}/variants/{{ variant.id }}/edit" data-submit-lock>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <strong>{{ variant.label }}</strong><span class="muted text-small">{{ variant.sku }}</span>
+        <div class="admin-form-grid">
+          <label>SKU<input name="sku" value="{{ variant.sku }}" required></label>
+          <label>Quantity<input name="quantity" value="{{ variant.quantity|qty }}" required inputmode="decimal"></label>
+          <label>Unit<select name="unit">{% for option in ['kg','g','l','ml','bag','packet','bottle','carton','drum','tonne'] %}<option value="{{ option }}" {% if variant.unit == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+          <label>Retail ₹<input name="retail_price_rupees" value="{{ '%.2f'|format(variant.retail_price_minor / 100) }}" required inputmode="decimal"></label>
+          <label>MRP ₹<input name="mrp_rupees" value="{{ '%.2f'|format(variant.mrp_minor / 100) }}" required inputmode="decimal"></label>
+          <label>Wholesale ₹ <span class="muted">optional</span><input name="wholesale_price_rupees" value="{{ '%.2f'|format(variant.wholesale_price_minor / 100) if variant.wholesale_price_minor is not none else '' }}" inputmode="decimal"></label>
+          <label>Wholesale MOQ<input name="minimum_order_quantity" type="number" min="1" value="{{ variant.minimum_order_quantity }}"></label>
+          <label>Maximum order qty<input name="maximum_order_quantity" type="number" min="{{ variant.minimum_order_quantity }}" max="100000" value="{{ variant.maximum_order_quantity }}"></label>
+        </div>
+        <div class="variant-admin-card__actions">
+          <label class="check-row"><input type="checkbox" name="is_active" value="true" {% if variant.is_active %}checked{% endif %}> Active / sellable</label>
+          <button class="btn btn--small" type="submit">Save price</button>
+        </div>
+      </form>
+      {% endfor %}
+    </div>
+
+    <details class="admin-form-section"><summary>Edit product information</summary><div class="admin-details__body">
+    <form method="post" action="/admin/products/{{ product.id }}/edit" class="admin-form-grid">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Name<input name="name" value="{{ product.name }}" required></label>
+      <label>Category<select name="category_id">
+        <option value="">No category</option>
+        {% for category in categories %}<option value="{{ category.id }}" {% if product.category_id == category.id %}selected{% elif not category.is_active %}disabled{% endif %}>{{ category.name }}{% if not category.is_active %} (inactive){% endif %}</option>{% endfor %}
+      </select></label>
+      <label>Audience<select name="audience">
+        <option value="both" {% if product.audience=='both' %}selected{% endif %}>Both</option>
+        <option value="farmers" {% if product.audience=='farmers' %}selected{% endif %}>Farmers</option>
+        <option value="home_garden" {% if product.audience=='home_garden' %}selected{% endif %}>Home garden</option>
+      </select></label>
+      <label class="span-3">Short description<textarea name="short_description" required>{{ product.short_description }}</textarea></label>
+      <label class="span-3">Full description<textarea name="description" required>{{ product.description }}</textarea></label>
+      <label class="span-3">Composition<textarea name="composition" required>{{ product.composition }}</textarea></label>
+      <label class="span-3">Benefits<textarea name="benefits" required>{{ product.benefits }}</textarea></label>
+      <label class="span-3">Application method<textarea name="application_method" required>{{ product.application_method }}</textarea></label>
+      <label class="span-3">Storage instructions<textarea name="storage_instructions">{{ product.storage_instructions }}</textarea></label>
+      <label>Shelf life<input name="shelf_life" value="{{ product.shelf_life }}"></label>
+      <label>Manufacturer<input name="manufacturer" value="{{ product.manufacturer }}"></label>
+      <label>Country of origin<input name="country_of_origin" value="{{ product.country_of_origin }}"></label>
+      <label>HSN code<input name="hsn_code" value="{{ product.hsn_code }}" inputmode="numeric" pattern="[0-9]{4,8}"></label>
+      <label>GST rate %<input name="gst_rate_percent" value="{{ product.gst_rate_basis_points / 100 }}" inputmode="decimal"></label>
+      <label class="span-3">Regulatory status<input name="regulatory_status" value="{{ product.regulatory_status }}"></label>
+      <label class="span-3">Compatible crops<textarea name="compatible_crops">{{ product.compatible_crops }}</textarea></label>
+      <label class="span-3">Farming concerns<textarea name="farming_concerns">{{ product.farming_concerns }}</textarea></label>
+      <label class="span-3">SEO title<input name="seo_title" value="{{ product.seo_title }}" maxlength="200"></label>
+      <label class="span-3">SEO description<textarea name="seo_description" maxlength="320">{{ product.seo_description }}</textarea></label>
+      <label class="span-2">Image URL <span class="muted">use the thumbnail uploader below to replace the photo file</span><input name="image_url" value="{{ product.image_url }}"></label>
+      <label>Image alt text<input name="image_alt" value="{{ product.image_alt }}"></label>
+      <label class="check-row span-3"><input type="checkbox" name="is_featured" value="true" {% if product.is_featured %}checked{% endif %}> Featured on home page</label>
+      <label>Featured order<input type="number" name="featured_order" min="0" max="100000" value="{{ product.featured_order }}"></label>
+      <label class="check-row span-2"><input type="checkbox" name="remove_image" value="true"> Remove current image</label>
+      <div class="admin-form-actions span-3"><button class="btn">Save product</button></div>
+    </form>
+    </div></details>
+
+    <div class="admin-grid">
+      <details class="admin-form-section"><summary>Add another package size (variant)</summary><div class="admin-details__body">
+      <form method="post" action="/admin/products/{{ product.id }}/variants" class="admin-form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>SKU<input name="sku" required></label>
+        <label>Quantity<input name="quantity" required></label>
+        <label>Unit<select name="unit"><option>kg</option><option>g</option><option>L</option><option>ml</option><option>bag</option><option>packet</option><option>carton</option><option>tonne</option></select></label>
+        <label>Retail price ₹<input name="retail_price_rupees" required></label>
+        <label>MRP ₹<input name="mrp_rupees" required></label>
+        <label>Wholesale price ₹<input name="wholesale_price_rupees"></label>
+        <label>Wholesale MOQ<input name="minimum_order_quantity" type="number" min="1" value="1"></label>
+        <label>Maximum order qty<input name="maximum_order_quantity" type="number" min="1" max="100000" value="999"></label>
+        <label>Opening stock<input name="opening_stock" type="number" min="0" value="0"></label>
+        <div class="admin-form-actions span-3"><button class="btn">Add variant</button></div>
+      </form>
+      </div></details>
+
+      <details class="admin-form-section"><summary>Replace product thumbnail</summary><div class="admin-details__body">
+      <form method="post" action="/admin/products/{{ product.id }}/image" enctype="multipart/form-data" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>JPEG, PNG, WebP or GIF<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+        <p class="muted text-small">Image is decoded, dimension/frame-checked, re-encoded and stored under a generated filename. GIF animation is preserved as optimised WebP.</p>
+        <button class="btn">Upload and optimize</button>
+      </form>
+      </div></details>
+    </div>
+  </div>
+</article>
+{% else %}
+<div class="admin-panel"><div class="admin-panel__body"><p>No catalogue products yet. Use "Create published product" above to add your first one.</p></div></div>
+{% endfor %}
+</div>
+{% endblock %}

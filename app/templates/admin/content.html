@@ -1,0 +1,248 @@
+{% extends "admin/base.html" %}
+{% block title %}Multilingual Content Manager (CMS){% endblock %}
+{% block header_title %}Multilingual CMS & Content Editor{% endblock %}
+{% block content %}
+<div class="admin-page-head">
+  <div>
+    <p class="eyebrow">NO-CODE MULTILINGUAL CMS</p>
+    <h2>Public Pages & Policy Manager</h2>
+    <p>Manage About Us, Shipping Policies, Soil Usage Guides, FAQs, Privacy, Terms, and custom pages in <strong>English</strong>, <strong>Kannada</strong>, and <strong>Telugu</strong> without changing code.</p>
+  </div>
+</div>
+
+<div class="admin-panel margin-bottom">
+  <div class="admin-panel__head">
+    <div>
+      <h3>Quick Presets</h3>
+      <p class="muted text-small">Click a preset to quickly set up standard website pages:</p>
+    </div>
+  </div>
+  <div class="admin-panel__body">
+    <div class="cluster cms-presets">
+      <button class="btn btn--secondary btn--small" type="button" data-preset-slug="about" data-preset-title="About Us & Our Organic Mission" data-preset-eyebrow="OUR STORY">About Us</button>
+      <button class="btn btn--secondary btn--small" type="button" data-preset-slug="shipping" data-preset-title="Shipping & Delivery Policy" data-preset-eyebrow="DELIVERY INFO">Shipping Policy</button>
+      <button class="btn btn--secondary btn--small" type="button" data-preset-slug="usage-guide" data-preset-title="Organic Input Usage & Application Guide" data-preset-eyebrow="FARMER GUIDE">Soil Usage Guide</button>
+      <button class="btn btn--secondary btn--small" type="button" data-preset-slug="faq" data-preset-title="Frequently Asked Questions" data-preset-eyebrow="HELP & SUPPORT">FAQ & Help</button>
+      <button class="btn btn--secondary btn--small" type="button" data-preset-slug="privacy" data-preset-title="Privacy Policy" data-preset-eyebrow="LEGAL" data-preset-legal="true">Privacy Policy</button>
+      <button class="btn btn--secondary btn--small" type="button" data-preset-slug="terms" data-preset-title="Terms of Service" data-preset-eyebrow="LEGAL" data-preset-legal="true">Terms of Service</button>
+      <button class="btn btn--secondary btn--small" type="button" data-preset-slug="returns" data-preset-title="Returns & Refund Policy" data-preset-eyebrow="LEGAL" data-preset-legal="true">Return Policy</button>
+    </div>
+  </div>
+</div>
+
+<details class="admin-form-section" id="cms-editor-section" open>
+  <summary id="cms-editor-heading">Create or Update Page Version</summary>
+  <div class="admin-details__body">
+    <form method="post" action="/admin/content" class="admin-form-grid" id="cms-editor-form" data-submit-lock>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="span-3 admin-form-divider">Page Identification</div>
+      <label>URL Slug
+        <input name="slug" id="field-slug" placeholder="e.g. about or shipping or usage-guide" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required>
+        <small class="muted">Lowercase letters, numbers and hyphens only.</small>
+      </label>
+
+      <label>Language
+        <select name="locale" id="field-locale" required>
+          <option value="en">English (EN)</option>
+          <option value="kn">ಕನ್ನಡ (Kannada - KN)</option>
+          <option value="te">తెలుగు (Telugu - TE)</option>
+        </select>
+      </label>
+
+      <label>Publication Status
+        <select name="status" id="field-status">
+          <option value="published">Published (Live on site)</option>
+          <option value="draft" selected>Draft (Private preview)</option>
+          <option value="archived">Archived</option>
+        </select>
+      </label>
+
+      <label class="span-2">Page Title
+        <input name="title" id="field-title" required maxlength="220" placeholder="e.g. About Our Organic Farm Products">
+      </label>
+
+      <label>Eyebrow Header
+        <input name="eyebrow" id="field-eyebrow" maxlength="120" placeholder="e.g. OUR MISSION or LEGAL">
+      </label>
+
+      <label class="span-3">Page Summary / Introductory Lead
+        <textarea name="summary" id="field-summary" required minlength="10" rows="3" placeholder="A clear summary paragraph displayed at the top of the page."></textarea>
+      </label>
+
+      <div class="span-3 admin-form-divider">SEO Meta Data</div>
+      <label class="span-3">Search Engine Title
+        <input name="seo_title" id="field-seo-title" maxlength="220" placeholder="Meta title shown in Google search results">
+      </label>
+      <label class="span-3">Search Engine Meta Description
+        <textarea name="seo_description" id="field-seo-desc" maxlength="320" rows="2" placeholder="Brief meta description for search engines"></textarea>
+      </label>
+
+      <div class="span-3 admin-form-divider">Page Content Sections</div>
+      {% for number in range(1, 6) %}
+        <div class="span-3 admin-form-divider text-small">Section {{ number }}</div>
+        <label>Section {{ number }} Heading
+          <input name="section_heading_{{ number }}" id="field-sec-heading-{{ number }}" maxlength="220" placeholder="Heading for section {{ number }}">
+        </label>
+        <label class="span-2">Section {{ number }} Body Paragraphs
+          <textarea name="section_body_{{ number }}" id="field-sec-body-{{ number }}" rows="4" placeholder="Detailed content paragraphs for section {{ number }}"></textarea>
+        </label>
+      {% endfor %}
+
+      <div class="span-3 admin-form-divider">Compliance & Legal Flag</div>
+      <label class="check-row span-3">
+        <input type="checkbox" name="is_legal" id="field-is-legal" value="true">
+        Legal or Policy Page requiring professional business review
+      </label>
+
+      <div class="admin-form-actions span-3">
+        <button class="btn" type="submit" id="cms-submit-btn">Save & Update Page Version</button>
+        <button class="btn btn--secondary" type="button" id="cms-reset-btn">Reset Form</button>
+      </div>
+    </form>
+  </div>
+</details>
+
+<section class="admin-card margin-top">
+  <div class="admin-card__header">
+    <div>
+      <h3>All Managed Content Pages</h3>
+      <p>Saving a page with the same slug and language increments its version number automatically.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Page Title & Slug</th>
+          <th>Language</th>
+          <th>Status</th>
+          <th>Version</th>
+          <th>Updated</th>
+          <th>Quick Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for page in pages %}
+          <tr id="page-row-{{ page.id }}">
+            <td>
+              <strong>{{ page.title }}</strong>
+              <small class="muted block">/{{ page.locale }}/{{ page.slug }}</small>
+              {% if page.is_legal %}<span class="status-badge status-badge--warning">Legal Policy</span>{% endif %}
+            </td>
+            <td>
+              <span class="status-badge status-badge--info">{{ page.locale|upper }}</span>
+            </td>
+            <td>
+              <span class="status-pill {% if page.status == 'published' %}status-pill--success{% elif page.status == 'draft' %}status-pill--warning{% else %}status-pill--danger{% endif %}">
+                {{ page.status|title }}
+              </span>
+            </td>
+            <td>v{{ page.version }}</td>
+            <td>{{ page.updated_at.strftime('%d %b %Y, %I:%M %p') if page.updated_at else '—' }}</td>
+            <td>
+              <div class="cluster">
+                <button class="btn btn--secondary btn--small" type="button" data-edit-page="{{ page_dicts[loop.index0]|tojson|forceescape }}">Edit</button>
+
+                <form method="post" action="/admin/content/{{ page.id }}/status" class="admin-inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  {% if page.status == 'published' %}
+                    <input type="hidden" name="status" value="draft">
+                    <button class="btn btn--ghost btn--small" type="submit">Unlist</button>
+                  {% else %}
+                    <input type="hidden" name="status" value="published">
+                    <button class="btn btn--accent btn--small" type="submit">Publish</button>
+                  {% endif %}
+                </form>
+
+                {% if page.status == 'published' %}
+                  <a class="btn btn--secondary btn--small" href="/{{ page.locale }}/{{ page.slug }}" target="_blank" rel="noopener">Open ↗</a>
+                {% endif %}
+
+                <form method="post" action="/admin/content/{{ page.id }}/delete" class="admin-inline-form" data-confirm="Are you sure you want to delete this version of {{ page.title }} ({{ page.locale|upper }})?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn btn--danger btn--small" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center muted">No managed content pages created yet. Use presets above to create your first page.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script nonce="{{ request.state.csp_nonce }}">
+  document.addEventListener('DOMContentLoaded', () => {
+    // Preset Quick-Fill Handler
+    document.querySelectorAll('[data-preset-slug]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('field-slug').value = btn.dataset.presetSlug || '';
+        document.getElementById('field-title').value = btn.dataset.presetTitle || '';
+        document.getElementById('field-eyebrow').value = btn.dataset.presetEyebrow || '';
+        document.getElementById('field-is-legal').checked = btn.dataset.presetLegal === 'true';
+        
+        // Scroll to editor
+        const editor = document.getElementById('cms-editor-section');
+        editor.open = true;
+        editor.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // 1-Click Page Edit Pre-fill Handler
+    document.querySelectorAll('[data-edit-page]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        try {
+          const page = JSON.parse(btn.dataset.editPage);
+          document.getElementById('field-slug').value = page.slug || '';
+          document.getElementById('field-locale').value = page.locale || 'en';
+          document.getElementById('field-status').value = page.status || 'draft';
+          document.getElementById('field-title').value = page.title || '';
+          document.getElementById('field-eyebrow').value = page.eyebrow || '';
+          document.getElementById('field-summary').value = page.summary || '';
+          document.getElementById('field-seo-title').value = page.seo_title || '';
+          document.getElementById('field-seo-desc').value = page.seo_description || '';
+          document.getElementById('field-is-legal').checked = Boolean(page.is_legal);
+
+          // Clear sections 1-5
+          for (let i = 1; i <= 5; i++) {
+            document.getElementById(`field-sec-heading-${i}`).value = '';
+            document.getElementById(`field-sec-body-${i}`).value = '';
+          }
+
+          // Fill sections 1-5 from page.sections array
+          if (Array.isArray(page.sections)) {
+            page.sections.forEach((sec, idx) => {
+              const num = idx + 1;
+              if (num <= 5) {
+                const headingEl = document.getElementById(`field-sec-heading-${num}`);
+                const bodyEl = document.getElementById(`field-sec-body-${num}`);
+                if (headingEl) headingEl.value = sec.heading || '';
+                if (bodyEl) bodyEl.value = sec.body || '';
+              }
+            });
+          }
+
+          const editor = document.getElementById('cms-editor-section');
+          editor.open = true;
+          document.getElementById('cms-editor-heading').textContent = `Editing Page: ${page.title} (${page.locale.toUpperCase()})`;
+          editor.scrollIntoView({ behavior: 'smooth' });
+        } catch (e) {
+          console.error('Failed to parse page edit data:', e);
+        }
+      });
+    });
+
+    // Reset button handler
+    document.getElementById('cms-reset-btn')?.addEventListener('click', () => {
+      document.getElementById('cms-editor-form')?.reset();
+      document.getElementById('cms-editor-heading').textContent = 'Create or Update Page Version';
+    });
+  });
+</script>
+{% endblock %}

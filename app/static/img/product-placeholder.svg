@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title">
+<title id="title">Product image placeholder</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4ecd9"/><stop offset="1" stop-color="#d7dfc9"/></linearGradient><linearGradient id="bag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f9f3e4"/><stop offset="1" stop-color="#cfbea0"/></linearGradient><filter id="shadow"><feDropShadow dx="0" dy="26" stdDeviation="24" flood-opacity=".2"/></filter></defs>
+<rect width="800" height="800" rx="80" fill="url(#bg)"/>
+<ellipse cx="400" cy="672" rx="220" ry="42" fill="#4e3728" opacity=".16"/>
+<g filter="url(#shadow)"><path d="M244 191h312l58 460H186z" fill="url(#bag)"/><path d="M261 191c41 35 238 35 278 0l-18-57H279z" fill="#765038"/><rect x="249" y="301" width="302" height="211" rx="24" fill="#1f6246"/><circle cx="400" cy="384" r="62" fill="#f1d279"/><path d="M399 427c-8-51 11-88 57-110-2 52-22 89-57 110zM397 427c-13-43-40-70-82-78 6 44 33 70 82 78z" fill="#347c4f"/><path d="M400 438v-105" stroke="#fff8e4" stroke-width="10" stroke-linecap="round"/><rect x="305" y="540" width="190" height="18" rx="9" fill="#8c6b4a" opacity=".5"/><rect x="329" y="575" width="142" height="14" rx="7" fill="#8c6b4a" opacity=".35"/></g>
+</svg>

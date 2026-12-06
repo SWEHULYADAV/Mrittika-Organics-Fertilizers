@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360" role="img" aria-labelledby="title desc">
+  <title id="title">Bhoomi Guide</title><desc id="desc">A respectful agricultural guide holding a soil sample and tablet.</desc>
+  <defs>
+    <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2d7554"/><stop offset="1" stop-color="#174633"/></linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b87346"/><stop offset="1" stop-color="#7a4026"/></linearGradient>
+    <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0c56e"/><stop offset="1" stop-color="#cc8d37"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="12" stdDeviation="10" flood-opacity=".18"/></filter>
+  </defs>
+  <ellipse cx="160" cy="334" rx="95" ry="16" fill="#21352a" opacity=".14"/>
+  <g filter="url(#shadow)">
+    <path d="M93 144c8-39 31-63 67-63 38 0 61 24 68 63l16 140c2 19-12 34-31 34H105c-19 0-33-16-30-35z" fill="url(#shirt)"/>
+    <path d="M115 120c12-23 28-35 46-35 18 0 35 12 47 35l-15 25h-63z" fill="#f9ead5"/>
+    <path d="M123 75c0-36 18-59 40-59 25 0 43 24 43 60 0 36-18 62-43 62-22 0-40-26-40-63z" fill="url(#skin)"/>
+    <path d="M121 67c3-40 22-57 44-57 26 0 43 20 42 55-11-10-25-15-42-14-16 0-30 6-44 16z" fill="#2d201a"/>
+    <path d="M124 55c10-24 29-35 55-32 20 3 34 16 39 39-17-8-34-12-51-10-17 1-31 6-43 15z" fill="url(#cloth)"/>
+    <path d="M125 60c25 12 55 12 85-1" fill="none" stroke="#a66d2d" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="148" cy="80" r="3.5" fill="#2e211c"/><circle cx="180" cy="80" r="3.5" fill="#2e211c"/>
+    <path d="M151 104c8 6 16 6 25 0" fill="none" stroke="#5e2e22" stroke-width="3" stroke-linecap="round"/>
+    <path d="M137 88c-3 15 6 30 26 31 21 0 30-15 28-31-7 8-16 11-27 11-11 0-20-4-27-11z" fill="#3a251d" opacity=".82"/>
+    <path d="M99 178c-26 18-43 42-49 72-4 18 8 28 23 18 18-12 31-30 41-55z" fill="url(#skin)"/>
+    <path d="M217 176c26 13 46 34 59 62 7 17-2 30-19 23-21-9-37-25-50-47z" fill="url(#skin)"/>
+    <path d="M49 246c19-8 36-5 51 9-8 21-23 35-44 39-13 2-25-5-27-17-2-13 5-24 20-31z" fill="#efe0c8"/>
+    <path d="M228 221l47-12 13 69-47 12z" rx="8" fill="#24352d"/>
+    <path d="M238 230l29-7 7 38-29 7z" fill="#d8e6d4"/>
+    <circle cx="260" cy="276" r="3" fill="#d9a441"/>
+    <path d="M81 261c13-11 26-10 39 3-3 21-16 35-38 42-14 4-27-4-29-17-2-11 7-21 28-28z" fill="#8c5636"/>
+    <path d="M63 252c17-4 33 1 47 14" fill="none" stroke="#d7aa6a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M80 244c2-20 12-34 30-43-1 20-11 35-30 43zM82 245c15-16 32-21 51-14-13 15-30 20-51 14z" fill="#4d945d"/>
+    <path d="M122 157c27 14 54 14 82 0" fill="none" stroke="#f3cf79" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+  </g>
+</svg>

@@ -1,0 +1,70 @@
+{% extends "admin/base.html" %}
+{% block title %}My account{% endblock %}
+{% block header_title %}My account{% endblock %}
+{% block content %}
+<div class="admin-page-head">
+  <div><p class="eyebrow">ACCOUNT SECURITY</p><h2>Identity, password and MFA</h2><p>Changes are audited. Password or second-factor changes require current credentials.</p></div>
+</div>
+{% if recovery_codes %}
+<section class="admin-card recovery-card" aria-labelledby="recovery-title">
+  <div class="admin-card__header"><div><h3 id="recovery-title">Save these recovery codes now</h3><p>Each code works once. They will not be displayed again.</p></div></div>
+  <div class="recovery-grid">{% for code in recovery_codes %}<code>{{ code }}</code>{% endfor %}</div>
+  <button class="btn btn--secondary" type="button" data-copy-recovery>Copy codes</button>
+</section>
+{% endif %}
+<div class="admin-grid admin-grid--2">
+  <section class="admin-card">
+    <div class="admin-card__header"><div><h3>Signed-in account</h3><p>Current identity and access role</p></div></div>
+    <dl class="definition-list">
+      <div><dt>Name</dt><dd>{{ user.display_name }}</dd></div>
+      <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+      <div><dt>Role</dt><dd>{{ user.role|replace('_',' ')|title }}</dd></div>
+      <div><dt>Status</dt><dd><span class="status-pill status-pill--success">Active</span></dd></div>
+      <div><dt>Multi-factor authentication</dt><dd><span class="status-pill {{ 'status-pill--success' if user.mfa_enabled else 'status-pill--warning' }}">{{ 'Enabled' if user.mfa_enabled else 'Not enabled' }}</span></dd></div>
+    </dl>
+  </section>
+  <section class="admin-card">
+    <div class="admin-card__header"><div><h3>Change password</h3><p>You will be signed out after a successful change.</p></div></div>
+    <form class="form-stack" method="post" action="/admin/account/password" data-submit-lock>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
+      <label class="field"><span>New password</span><input type="password" name="new_password" autocomplete="new-password" minlength="12" required><small>At least 12 characters with uppercase, lowercase and a number.</small></label>
+      <label class="field"><span>Confirm new password</span><input type="password" name="confirm_password" autocomplete="new-password" minlength="12" required></label>
+      <button class="btn" type="submit" data-loading-text="Changing password…">Change password</button>
+    </form>
+  </section>
+</div>
+<section class="admin-card mfa-card">
+  {% if user.mfa_enabled %}
+    <div class="admin-card__head"><div><h3>Disable multi-factor authentication</h3><p>This reduces account protection and requires current password plus a valid authenticator code.</p></div></div>
+    <div class="admin-card__body">
+      <form class="mfa-form-grid" method="post" action="/admin/account/mfa/disable" data-submit-lock>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
+        <label class="field"><span>Authenticator code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6"></label>
+        <div class="mfa-form-actions"><button class="btn btn--danger" type="submit">Disable MFA</button></div>
+      </form>
+    </div>
+  {% else %}
+    <div class="admin-card__head"><div><h3>Enable authenticator-app MFA</h3><p>Add the secret below to a TOTP authenticator, then verify one current six-digit code.</p></div></div>
+    <div class="admin-card__body mfa-setup">
+      <div class="mfa-secret-group">
+        <div class="mfa-secret-box">
+          <span class="field-label">Manual setup secret</span>
+          <code class="secret-code">{{ setup_secret }}</code>
+        </div>
+        <div class="mfa-secret-box mfa-secret-box--uri">
+          <span class="field-label">Issuer URI</span>
+          <code class="secret-code break-anywhere">{{ setup_uri }}</code>
+        </div>
+      </div>
+      <form class="mfa-form-grid" method="post" action="/admin/account/mfa/enable" data-submit-lock>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
+        <label class="field"><span>Six-digit code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6"></label>
+        <div class="mfa-form-actions"><button class="btn btn--primary" type="submit">Verify and enable MFA</button></div>
+      </form>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

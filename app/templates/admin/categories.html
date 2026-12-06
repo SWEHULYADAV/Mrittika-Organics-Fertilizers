@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+{% block title %}Categories{% endblock %}
+{% block header_title %}Product categories{% endblock %}
+{% block content %}
+<div class="admin-page-head">
+  <div><p class="eyebrow">Catalogue</p><h2>Group products into categories</h2><p>Categories power the "Category" filter on the shop page. Create one here, then choose it while adding or editing a product.</p></div>
+</div>
+
+<details class="admin-form-section" open><summary>Add a new category</summary><div class="admin-details__body">
+<form method="post" action="/admin/categories" class="admin-form-grid" data-submit-lock>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Category name<input name="name" placeholder="e.g. Soil conditioners" required minlength="2" maxlength="150"></label>
+  <label>Icon<select name="icon">
+    <option value="crop">Crop</option>
+    <option value="soil">Soil</option>
+    <option value="pot">Pot / home garden</option>
+    <option value="stock">Stock</option>
+    <option value="lab">Laboratory</option>
+    <option value="delivery">Delivery</option>
+    <option value="dealer">Dealer</option>
+  </select></label>
+  <label class="span-2">Description <span class="muted">shown only in admin, optional</span><textarea name="description" maxlength="500" rows="2"></textarea></label>
+  <div class="admin-form-actions span-2"><button class="btn" type="submit">Create category</button></div>
+</form>
+</div></details>
+
+<section class="admin-card">
+  <div class="admin-card__header"><div><h3>Existing categories</h3><p>The shop-page slug is generated automatically from the name. Turn a category off to hide it from the shop filter without deleting it — products keep their assignment.</p></div></div>
+  <div class="table-scroll"><table class="admin-table">
+    <thead><tr><th>Slug</th><th>Edit</th></tr></thead>
+    <tbody>
+      {% for category in categories %}
+      <tr>
+        <td><span class="admin-table__primary">{{ category.name }}</span><span class="admin-table__secondary">/{{ category.slug }}</span></td>
+        <td><form method="post" action="/admin/categories/{{ category.id }}/edit" class="admin-inline-form" data-submit-lock>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input name="name" value="{{ category.name }}" required minlength="2" maxlength="150" aria-label="Category name">
+          <select name="icon" aria-label="Category icon">
+            {% for value in ['crop','soil','pot','stock','lab','delivery','dealer'] %}
+            <option value="{{ value }}" {% if category.icon == value %}selected{% endif %}>{{ value|capitalize }}</option>
+            {% endfor %}
+          </select>
+          <input name="description" value="{{ category.description }}" maxlength="500" placeholder="Description (optional)" aria-label="Category description">
+          <label class="check-row"><input type="checkbox" name="is_active" value="true" {% if category.is_active %}checked{% endif %}> Active</label>
+          <button class="btn btn--small" type="submit">Save</button>
+        </form></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="2">No categories yet. Create one above, then assign it to products.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

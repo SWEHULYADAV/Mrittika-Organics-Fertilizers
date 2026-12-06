@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}{% block title %}Dashboard{% endblock %}{% block header_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="admin-page-head admin-page-head--compact"><div><p class="eyebrow">Today at a glance</p><h2>Good to see you, {{ user.display_name or 'Owner' }}.</h2><p>Start with anything that needs attention, then continue with daily work.</p></div><div class="admin-actions"><a class="btn btn--small" href="/admin/orders">Manage orders</a><button class="btn btn--secondary btn--small" type="button" data-open-details="dashboard-actions">Quick actions</button></div></div>
+
+<section class="admin-attention" aria-labelledby="attention-title">
+  <div class="admin-attention__head"><div><p class="eyebrow">Needs attention</p><h2 id="attention-title">Your next actions</h2></div><span>{{ metrics.pending_orders + metrics.low_stock + metrics.new_enquiries + metrics.lab_drafts }} open</span></div>
+  <div class="admin-attention__grid">
+    <a href="/admin/orders"><span class="admin-attention__icon">◎</span><span><strong>{{ metrics.pending_orders }} orders</strong><small>Waiting for fulfilment action</small></span><b>→</b></a>
+    <a href="/admin/inventory"><span class="admin-attention__icon">!</span><span><strong>{{ metrics.low_stock }} low-stock batches</strong><small>Check sellable inventory</small></span><b>→</b></a>
+    <a href="/admin/enquiries"><span class="admin-attention__icon">✉</span><span><strong>{{ metrics.new_enquiries }} enquiries</strong><small>Waiting for a response</small></span><b>→</b></a>
+    <a href="/admin/lab"><span class="admin-attention__icon">⚗</span><span><strong>{{ metrics.lab_drafts }} lab drafts</strong><small>Review before publishing</small></span><b>→</b></a>
+  </div>
+</section>
+
+<div class="metric-grid metric-grid--simple">
+  <article class="metric-card"><span class="metric-card__label">Order value</span><strong class="metric-card__value">{{ metrics.revenue_minor|money }}</strong><small>Paid and COD orders</small></article>
+  <article class="metric-card"><span class="metric-card__label">Total orders</span><strong class="metric-card__value">{{ metrics.orders }}</strong><small>All recorded orders</small></article>
+  <article class="metric-card"><span class="metric-card__label">Listed products</span><strong class="metric-card__value">{{ metrics.products }}</strong><small>Visible catalogue items</small></article>
+  <article class="metric-card"><span class="metric-card__label">Dealer requests</span><strong class="metric-card__value">{{ metrics.wholesale }}</strong><small>Pending wholesale review</small></article>
+</div>
+
+<details class="admin-form-section admin-quick-actions" id="dashboard-actions"><summary>Quick actions</summary><div class="admin-details__body"><div class="admin-action-grid"><a href="/admin/products#new-product"><span>＋</span><strong>Add product</strong><small>Create listing, package and price</small></a><a href="/admin/inventory"><span>▤</span><strong>Update stock</strong><small>Add batch or adjust quantity</small></a><a href="/admin/shipping"><span>⌁</span><strong>Shipping rules</strong><small>Zones, charges and COD</small></a><a href="/admin/settings"><span>⚙</span><strong>Business settings</strong><small>Brand, invoice and payments</small></a></div></div></details>
+
+<div class="admin-dashboard-main">
+  <section class="admin-panel"><div class="admin-panel__head"><div><h2>Recent orders</h2><p>The latest purchases needing your workflow.</p></div><a href="/admin/orders">View all</a></div><div class="admin-panel__body"><div class="admin-recent-list">{% for order in recent_orders %}<a href="/admin/orders#order-{{ order.id }}"><span class="admin-recent-list__avatar">{{ order.customer_name[:1]|upper }}</span><span><strong>{{ order.customer_name }}</strong><small>{{ order.order_number }} · {{ order.total_minor|money }}</small></span><span class="status-badge status-badge--info">{{ order.status|replace('_',' ') }}</span></a>{% else %}<div class="admin-empty-compact"><strong>No orders yet</strong><span>New customer orders will appear here.</span></div>{% endfor %}</div></div></section>
+  <section class="admin-panel"><div class="admin-panel__head"><div><h2>Low stock</h2><p>Batches with five or fewer sellable units.</p></div><a href="/admin/inventory">Inventory</a></div><div class="admin-panel__body"><div class="admin-recent-list">{% for batch in low_batches %}<a href="/admin/inventory#batch-{{ batch.id }}"><span class="admin-recent-list__avatar admin-recent-list__avatar--warning">!</span><span><strong>{{ batch.batch_code }}</strong><small>{{ batch.available_quantity - batch.reserved_quantity }} sellable · {{ batch.reserved_quantity }} reserved</small></span><b>→</b></a>{% else %}<div class="admin-empty-compact"><strong>Stock looks healthy</strong><span>No low-stock batch warning.</span></div>{% endfor %}</div></div></section>
+</div>
+
+<details class="admin-form-section admin-trends"><summary>View seven-day trends and order status</summary><div class="admin-details__body"><div class="admin-dashboard-charts"><section><div class="admin-panel__head"><div><h2>Last seven days</h2><p>Orders and recorded order value.</p></div></div><div class="chart-wrap"><canvas data-dashboard-chart data-labels='{{ chart_labels }}' data-orders='{{ chart_orders }}' data-revenue='{{ chart_revenue }}' aria-label="Seven-day order and revenue chart" role="img"></canvas></div></section><section><div class="admin-panel__head"><div><h2>Order status</h2></div></div><div class="status-chart-layout"><canvas class="status-donut" width="220" height="220" data-status-chart data-labels='{{ status_labels }}' data-values='{{ status_values }}' aria-label="Order status distribution chart" role="img"></canvas><div class="status-chart-list">{% for label, value in status_pairs %}<div><span class="status-chart-dot" aria-hidden="true"></span><span>{{ label }}</span><strong>{{ value }}</strong></div>{% else %}<p class="muted">No order records yet.</p>{% endfor %}</div></div></section></div></div></details>
+{% endblock %}

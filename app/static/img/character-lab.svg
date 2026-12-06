@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360" role="img" aria-labelledby="title desc">
+  <title id="title">Bhoomi Guide in the laboratory</title><desc id="desc">The agricultural guide wearing a laboratory coat and presenting a batch report.</desc>
+  <defs><linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b87346"/><stop offset="1" stop-color="#7a4026"/></linearGradient><linearGradient id="coat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d8e7e1"/></linearGradient><filter id="shadow"><feDropShadow dx="0" dy="12" stdDeviation="10" flood-opacity=".16"/></filter></defs>
+  <ellipse cx="160" cy="334" rx="94" ry="16" fill="#21352a" opacity=".13"/>
+  <g filter="url(#shadow)">
+    <path d="M91 145c11-39 34-61 69-61 37 0 61 23 69 61l18 173H75z" fill="url(#coat)"/>
+    <path d="M134 146l26 32 27-32 22 172H111z" fill="#246448"/>
+    <path d="M124 75c0-36 18-59 40-59 25 0 43 24 43 60 0 36-18 62-43 62-22 0-40-26-40-63z" fill="url(#skin)"/>
+    <path d="M121 66c3-39 22-56 44-56 26 0 43 20 42 55-13-9-27-14-43-13-17 0-31 5-43 14z" fill="#2d201a"/>
+    <path d="M122 55c13-25 33-35 58-31 19 3 32 16 37 38-16-8-33-11-50-10-17 1-32 6-45 15z" fill="#e8b85f"/>
+    <circle cx="148" cy="80" r="3.5" fill="#2e211c"/><circle cx="180" cy="80" r="3.5" fill="#2e211c"/>
+    <path d="M151 104c8 6 16 6 25 0" fill="none" stroke="#5e2e22" stroke-width="3" stroke-linecap="round"/>
+    <path d="M137 88c-3 15 6 30 26 31 21 0 30-15 28-31-7 8-16 11-27 11-11 0-20-4-27-11z" fill="#3a251d" opacity=".82"/>
+    <path d="M104 179c-28 17-47 41-56 71-5 17 5 29 21 21 22-11 39-30 50-57z" fill="url(#skin)"/>
+    <path d="M215 179c28 14 47 37 58 67 6 17-4 29-20 21-21-11-37-30-49-57z" fill="url(#skin)"/>
+    <rect x="36" y="233" width="93" height="74" rx="10" fill="#fff" stroke="#acc7bc" stroke-width="4"/>
+    <path d="M52 252h55M52 267h43M52 282h49" stroke="#39775c" stroke-width="5" stroke-linecap="round"/>
+    <path d="M217 228h50l-7 78h-36z" fill="#d8eaf0" stroke="#39775c" stroke-width="4"/>
+    <path d="M226 264h32" stroke="#5fa6b0" stroke-width="5"/>
+    <circle cx="242" cy="248" r="5" fill="#d9a441"/>
+    <path d="M110 150l-22 165M210 150l23 165" stroke="#b9cec6" stroke-width="3"/>
+    <circle cx="196" cy="193" r="10" fill="#d9a441"/><path d="M196 182v22M185 193h22" stroke="#fff" stroke-width="3"/>
+  </g>
+</svg>

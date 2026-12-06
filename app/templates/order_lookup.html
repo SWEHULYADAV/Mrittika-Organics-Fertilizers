@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.order_lookup.title }} · {{ site.brand_name }}{% endblock %}
+{% block content %}
+<section class="section section--cream"><div class="container--narrow lookup-shell"><div class="lookup-card"><p class="eyebrow">{{ ui.order_lookup.eyebrow }}</p><h1 class="page-title">{{ ui.order_lookup.heading }}</h1><p>{{ ui.order_lookup.lead }}</p>{% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}<form class="form-stack" method="post" action="/{{ locale }}/orders/track" data-submit-lock><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label class="field"><span>{{ ui.order_lookup.order_number_label }}</span><input type="text" name="order_number" placeholder="{{ ui.order_lookup.order_number_placeholder }}" autocomplete="off" required></label><label class="field"><span>{{ ui.order_lookup.mobile_label }}</span><input type="tel" name="phone" inputmode="numeric" autocomplete="tel" required></label><button class="btn btn--wide" type="submit">{{ ui.order_lookup.submit }}</button></form></div></div></section>
+{% endblock %}

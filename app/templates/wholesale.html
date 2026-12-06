@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.wholesale.title }} — {{ site.brand_name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container page-hero__inner"><div><p class="eyebrow">{{ ui.wholesale.eyebrow }}</p><h1 class="page-title">{{ ui.wholesale.heading }}</h1><p class="lead">{{ ui.wholesale.lead }}</p></div></div></section>
+<section class="section section--tight"><div class="container checkout-layout">
+{% if submitted %}<div class="form-card"><div class="order-confirmation__icon">✓</div><h2>{{ ui.wholesale.submitted_title }}</h2><p>{{ ui.wholesale.submitted_body }}</p><a class="btn" href="/{{ locale }}/">{{ ui.wholesale.return_home }}</a></div>{% else %}<form method="post" class="form-card" data-submit-lock><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input class="hp-field" type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true">{% if error %}<div class="notice notice--error" role="alert">{{ error }}</div>{% endif %}<div class="form-grid"><label>{{ ui.wholesale.business_name }}<input name="business_name" required maxlength="200"></label><label>{{ ui.wholesale.contact_person }}<input name="contact_name" required maxlength="200"></label><label>{{ ui.wholesale.phone }}<input name="phone" required inputmode="tel"></label><label>{{ ui.wholesale.email }}<input name="email" type="email" required autocomplete="email"></label><label>{{ ui.wholesale.gstin_label }} <span class="muted">{{ ui.wholesale.gstin_optional }}</span><input name="gstin" maxlength="30"></label><label>{{ ui.wholesale.business_type }}<select name="business_type" required><option value="Dealer">{{ ui.wholesale.bt_dealer }}</option><option value="Distributor">{{ ui.wholesale.bt_distributor }}</option><option value="Nursery">{{ ui.wholesale.bt_nursery }}</option><option value="Commercial farm">{{ ui.wholesale.bt_farm }}</option><option value="Institution">{{ ui.wholesale.bt_institution }}</option><option value="Other">{{ ui.wholesale.bt_other }}</option></select></label><label>{{ ui.wholesale.expected_volume }}<input name="expected_volume" placeholder="{{ ui.wholesale.expected_volume_placeholder }}"></label><label>{{ ui.wholesale.service_district }}<input name="service_district" placeholder="{{ ui.wholesale.service_district_placeholder }}"></label><label class="span-2">{{ ui.wholesale.business_notes }}<textarea name="notes" maxlength="1200" placeholder="{{ ui.wholesale.business_notes_placeholder }}"></textarea></label></div><button class="btn btn--accent" type="submit" data-loading-text="{{ ui.wholesale.submitting }}">{{ ui.wholesale.submit }}</button></form>{% endif %}
+<aside class="sticky-aside">
+  <div class="contact-card process-card">
+    <p class="eyebrow">{{ ui.wholesale.how_it_works }}</p>
+    <ol class="process-list">
+      <li class="process-step">
+        <div class="process-step__number">1</div>
+        <div class="process-step__content">
+          <strong>{{ ui.wholesale.step1_title }}</strong>
+          <span>{{ ui.wholesale.step1_body }}</span>
+        </div>
+      </li>
+      <li class="process-step">
+        <div class="process-step__number">2</div>
+        <div class="process-step__content">
+          <strong>{{ ui.wholesale.step2_title }}</strong>
+          <span>{{ ui.wholesale.step2_body }}</span>
+        </div>
+      </li>
+      <li class="process-step">
+        <div class="process-step__number">3</div>
+        <div class="process-step__content">
+          <strong>{{ ui.wholesale.step3_title }}</strong>
+          <span>{{ ui.wholesale.step3_body }}</span>
+        </div>
+      </li>
+      <li class="process-step">
+        <div class="process-step__number">4</div>
+        <div class="process-step__content">
+          <strong>{{ ui.wholesale.step4_title }}</strong>
+          <span>{{ ui.wholesale.step4_body }}</span>
+        </div>
+      </li>
+    </ol>
+    <a class="btn btn--secondary btn--wide" href="/{{ locale }}/wholesale/login">{{ ui.wholesale.dealer_login }}</a>
+  </div>
+</aside>
+</div></section>
+{% endblock %}

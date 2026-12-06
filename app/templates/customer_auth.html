@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.customer.login_meta_title }} — {{ site.brand_name }}{% endblock %}
+{% block content %}
+<main class="auth-page">
+  <div class="container auth-shell">
+    {% if customer %}
+      <section class="auth-account-card">
+        <div class="auth-account-avatar" aria-hidden="true">{{ customer.full_name[:1]|upper }}</div>
+        <p class="eyebrow">{{ ui.customer.orders_eyebrow }}</p>
+        <h1>{{ ui.customer.welcome_back }}, {{ customer.full_name }}</h1>
+        <p>{{ ui.customer.signed_in_via }} {{ customer.auth_provider|replace('_',' ')|title }}{% if customer.phone %} · {{ customer.phone }}{% endif %}{% if customer.email %} · {{ customer.email }}{% endif %}</p>
+        <div class="auth-account-actions">
+          <a class="btn btn--accent" href="/{{ locale }}/customer/orders">{{ ui.customer.view_orders }}</a>
+          <a class="btn btn--secondary" href="/{{ locale }}/shop">{{ ui.customer.browse_products }}</a>
+          <form method="post" action="/{{ locale }}/customer/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn--ghost" type="submit">{{ ui.customer.sign_out }}</button></form>
+        </div>
+      </section>
+    {% else %}
+      <section class="auth-intro" aria-labelledby="auth-title">
+        <a class="auth-brand" href="/{{ locale }}/" aria-label="{{ site.brand_name }} home"><img src="/static/img/brand-mark.svg" alt=""><span>{{ site.brand_name }}</span></a>
+        <div>
+          <p class="eyebrow">{{ ui.customer.eyebrow }}</p>
+          <h1 id="auth-title">{{ ui.customer.auth_headline }}</h1>
+          <p class="auth-intro__lead">{{ ui.customer.auth_lead }}</p>
+          <ul class="auth-benefits">
+            <li><span aria-hidden="true">✓</span><div><strong>{{ ui.customer.benefit1_title }}</strong><small>{{ ui.customer.benefit1_body }}</small></div></li>
+            <li><span aria-hidden="true">✓</span><div><strong>{{ ui.customer.benefit2_title }}</strong><small>{{ ui.customer.benefit2_body }}</small></div></li>
+            <li><span aria-hidden="true">✓</span><div><strong>{{ ui.customer.benefit3_title }}</strong><small>{{ ui.customer.benefit3_body }}</small></div></li>
+          </ul>
+        </div>
+        <p class="auth-trust"><svg class="auth-trust__icon" aria-hidden="true"><use href="{{ url_for('static', path='img/icons.svg') }}#icon-lock"></use></svg> {{ ui.customer.trust_note }}</p>
+      </section>
+
+      <section class="auth-card" data-auth-tabs data-initial-tab="email">
+        <div class="auth-card__head">
+          <p class="eyebrow">{{ ui.customer.welcome }}</p>
+          <h2>{{ ui.customer.enter_code_title if otp_sent else ui.customer.login_title }}</h2>
+          <p>{{ (ui.customer.otp_sent_lead_prefix ~ ' ' ~ email) if otp_sent else ui.customer.new_here_lead }}</p>
+        </div>
+
+        {% if not otp_sent and config.local_demo_mode %}
+          <div class="auth-tabs" role="tablist" aria-label="Sign-in method">
+            <button class="auth-tab" type="button" role="tab" aria-controls="auth-email" data-auth-tab="email"><span aria-hidden="true">✉</span> {{ ui.customer.tab_email_otp }}</button>
+            <button class="auth-tab" type="button" role="tab" aria-controls="auth-google" data-auth-tab="google"><svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.74-.06-1.28-.19-1.84H9v3.34h4.96c-.1.83-.64 2.08-1.84 2.92l2.84 2.2c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.84-2.2c-.76.53-1.78.9-3.12.9-2.38 0-4.41-1.57-5.13-3.72L.88 13.04C2.37 16 5.43 18 9 18z"/><path fill="#FBBC05" d="M3.87 10.8c-.19-.53-.3-1.1-.3-1.8s.11-1.27.29-1.8L.88 4.96C.32 6.08 0 7.4 0 9s.32 2.92.88 4.04l2.99-2.24z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.43 0 2.37 2 1.02 4.96l2.99 2.24c.72-2.15 2.75-3.62 5.13-3.62z"/></svg> {{ ui.customer.tab_google }}</button>
+            <button class="auth-tab" type="button" role="tab" aria-controls="auth-microsoft" data-auth-tab="microsoft"><svg width="16" height="16" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg> {{ ui.customer.tab_microsoft }}</button>
+          </div>
+        {% endif %}
+
+        {% if error %}<div class="auth-alert auth-alert--error" role="alert"><strong>{{ ui.customer.signin_error_title }}</strong><span>{{ error }}</span></div>{% endif %}
+        {% if message %}<div class="auth-alert auth-alert--success" role="status"><strong>{{ ui.customer.code_sent_title }}</strong><span>{{ message }}</span></div>{% endif %}
+
+        <div id="auth-email" class="auth-panel" role="tabpanel" data-auth-panel="email">
+          {% if otp_sent %}
+            <form method="post" action="/{{ locale }}/customer/otp/verify" class="auth-form" data-submit-lock>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="email" value="{{ email }}"><input type="hidden" name="full_name" value="{{ full_name or '' }}">
+              <label class="auth-field"><span>{{ ui.customer.otp_code_label }}</span><input class="auth-otp-input" name="otp" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" autofocus data-otp-input><small>{{ ui.customer.otp_expiry_note }}</small></label>
+              <button class="btn btn--accent btn--wide auth-primary" type="submit" data-loading-text="{{ ui.customer.verifying }}">{{ ui.customer.verify_otp_btn }}</button>
+            </form>
+            <form method="post" action="/{{ locale }}/customer/otp/send" class="auth-resend" data-submit-lock><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="email" value="{{ email }}"><input type="hidden" name="full_name" value="{{ full_name or '' }}"><span>{{ ui.customer.no_code_received }}</span><button type="submit">{{ ui.customer.send_new_code }}</button></form>
+            <a class="auth-change-number" href="/{{ locale }}/customer/login">{{ ui.customer.use_different_email }}</a>
+          {% else %}
+            <form method="post" action="/{{ locale }}/customer/otp/send" class="auth-form" data-submit-lock>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label class="auth-field"><span>{{ ui.customer.email_label }}</span><input name="email" type="email" required autocomplete="email" placeholder="you@example.com" value="{{ email or '' }}"><small>{{ ui.customer.email_note }}</small></label>
+              <label class="auth-field"><span>{{ ui.customer.full_name_label }} <em>{{ ui.common.optional }}</em></span><input name="full_name" maxlength="200" autocomplete="name" placeholder="{{ ui.customer.name_placeholder }}" value="{{ full_name or '' }}"></label>
+              <button class="btn btn--accent btn--wide auth-primary" type="submit" data-loading-text="{{ ui.customer.sending_code }}">{{ ui.customer.continue_securely }}</button>
+            </form>
+          {% endif %}
+        </div>
+
+        {% if not otp_sent and config.local_demo_mode %}<div id="auth-google" class="auth-panel" role="tabpanel" data-auth-panel="google" hidden>
+          {% if config.local_demo_mode %}
+            <form method="post" action="/{{ locale }}/customer/google-auth" class="auth-form" data-submit-lock><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="email" value="customer@example.com"><input type="hidden" name="full_name" value="Demo Customer"><input type="hidden" name="google_id" value="google_oauth_123456789"><button class="auth-google-button" type="submit"><svg width="19" height="19" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.74-.06-1.28-.19-1.84H9v3.34h4.96c-.1.83-.64 2.08-1.84 2.92l2.84 2.2c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.84-2.2c-.76.53-1.78.9-3.12.9-2.38 0-4.41-1.57-5.13-3.72L.88 13.04C2.37 16 5.43 18 9 18z"/><path fill="#FBBC05" d="M3.87 10.8c-.19-.53-.3-1.1-.3-1.8s.11-1.27.29-1.8L.88 4.96C.32 6.08 0 7.4 0 9s.32 2.92.88 4.04l2.99-2.24z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.43 0 2.37 2 1.02 4.96l2.99 2.24c.72-2.15 2.75-3.62 5.13-3.62z"/></svg>{{ ui.customer.google_auth_btn }}</button><p class="auth-demo-note">{{ ui.customer.google_demo_note }}</p></form>
+          {% else %}
+            <div class="auth-provider-pending"><span aria-hidden="true">G</span><h3>{{ ui.customer.google_pending_title }}</h3><p>{{ ui.customer.google_pending_body }}</p><button type="button" class="btn btn--secondary btn--wide" data-auth-switch="email">{{ ui.customer.use_email_otp }}</button></div>
+          {% endif %}
+        </div>{% endif %}
+
+        {% if not otp_sent and config.local_demo_mode %}<div id="auth-microsoft" class="auth-panel" role="tabpanel" data-auth-panel="microsoft" hidden>
+          {% if config.local_demo_mode %}
+            <form method="post" action="/{{ locale }}/customer/microsoft-auth" class="auth-form" data-submit-lock><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="email" value="customer@outlook.com"><input type="hidden" name="full_name" value="Demo Customer"><input type="hidden" name="microsoft_id" value="microsoft_oauth_123456789"><button class="auth-google-button" type="submit"><svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>{{ ui.customer.microsoft_auth_btn }}</button><p class="auth-demo-note">{{ ui.customer.microsoft_demo_note }}</p></form>
+          {% else %}
+            <div class="auth-provider-pending"><span aria-hidden="true">M</span><h3>{{ ui.customer.microsoft_pending_title }}</h3><p>{{ ui.customer.microsoft_pending_body }}</p><button type="button" class="btn btn--secondary btn--wide" data-auth-switch="email">{{ ui.customer.use_email_otp }}</button></div>
+          {% endif %}
+        </div>{% endif %}
+
+        <p class="auth-legal">{{ ui.customer.legal_prefix }} <a href="/{{ locale }}/terms">{{ ui.customer.legal_terms }}</a> {{ ui.customer.legal_and }} <a href="/{{ locale }}/privacy">{{ ui.customer.legal_privacy }}</a>.</p>
+      </section>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}
