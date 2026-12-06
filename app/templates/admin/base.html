@@ -21,10 +21,13 @@
 <div class="theme-transition" data-theme-transition aria-hidden="true"></div>
 <div class="admin-shell">
   <aside class="admin-sidebar" data-admin-sidebar hx-boost="true" hx-target="#admin-content" hx-select="#admin-content" hx-swap="outerHTML" hx-indicator="#admin-nav-loading">
-    <a class="brand" href="/admin">
-      <img class="brand__mark" src="{{ url_for('static', path='img/brand-mark.svg') }}" alt="" width="44" height="44">
-      <span class="brand__text"><span class="brand__name">{{ site.brand_name }}</span><span class="brand__tag">Owner workspace</span></span>
-    </a>
+    <div class="admin-sidebar__head">
+      <a class="brand" href="/admin">
+        <img class="brand__mark" src="{{ url_for('static', path='img/brand-mark.svg') }}" alt="" width="44" height="44">
+        <span class="brand__text"><span class="brand__name">{{ site.brand_name }}</span><span class="brand__tag">Owner workspace</span></span>
+      </a>
+      <button class="admin-sidebar__close" type="button" aria-label="Close sidebar" title="Close sidebar" data-admin-close>×</button>
+    </div>
     <nav class="admin-nav" aria-label="Admin navigation">
       <span class="admin-nav__group">Workspace</span>
       {% if can(user, 'dashboard.read') %}<a class="admin-nav__link" href="/admin"><span class="admin-nav__icon">⌂</span>Dashboard</a>{% endif %}
@@ -60,7 +63,7 @@
   <div class="admin-content" id="admin-content">
     <header class="admin-topbar">
       <div class="cluster">
-        <button class="admin-menu-toggle" type="button" aria-expanded="false" aria-label="Open admin menu" data-admin-menu>☰</button>
+        <button class="admin-menu-toggle" type="button" aria-expanded="true" aria-label="Toggle admin menu" title="Toggle sidebar" data-admin-menu>☰</button>
         <div class="admin-topbar__title"><h1>{% block header_title %}{% block title_text %}Administration{% endblock %}{% endblock %}</h1></div>
         <span class="admin-nav-loading" id="admin-nav-loading" aria-hidden="true"></span>
       </div>

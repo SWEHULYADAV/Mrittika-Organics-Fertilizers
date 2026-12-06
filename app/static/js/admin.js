@@ -2,25 +2,74 @@
 // this is what lets them keep working after htmx swaps #admin-content on navigation, instead of
 // only firing for elements that existed at the moment the script first ran.
 
+const ADMIN_SIDEBAR_STORAGE_KEY = 'admin-sidebar-collapsed';
+
+function isMobileAdminViewport() {
+  return window.innerWidth <= 900;
+}
+
 function setSidebar(open) {
   const sidebar = document.querySelector('[data-admin-sidebar]');
   const overlay = document.querySelector('[data-admin-overlay]');
   const menuToggle = document.querySelector('[data-admin-menu]');
-  sidebar?.classList.toggle('open', open);
-  overlay?.classList.toggle('open', open);
-  menuToggle?.setAttribute('aria-expanded', String(open));
-  document.body.classList.toggle('nav-open', open);
+
+  if (isMobileAdminViewport()) {
+    sidebar?.classList.toggle('open', open);
+    overlay?.classList.toggle('open', open);
+    menuToggle?.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('nav-open', open);
+  } else {
+    const collapsed = !open;
+    document.body.classList.toggle('admin-sidebar-collapsed', collapsed);
+    sidebar?.classList.remove('open');
+    overlay?.classList.remove('open');
+    document.body.classList.remove('nav-open');
+    menuToggle?.setAttribute('aria-expanded', String(!collapsed));
+    try {
+      window.localStorage.setItem(ADMIN_SIDEBAR_STORAGE_KEY, collapsed ? '1' : '0');
+    } catch {
+      // Ignore storage failures in restricted browsers.
+    }
+  }
 }
+
+(function syncInitialAdminSidebar() {
+  const menuToggle = document.querySelector('[data-admin-menu]');
+  if (isMobileAdminViewport()) {
+    menuToggle?.setAttribute('aria-expanded', 'false');
+    return;
+  }
+  try {
+    const collapsed = window.localStorage.getItem(ADMIN_SIDEBAR_STORAGE_KEY) === '1';
+    document.body.classList.toggle('admin-sidebar-collapsed', collapsed);
+    menuToggle?.setAttribute('aria-expanded', String(!collapsed));
+  } catch {
+    menuToggle?.setAttribute('aria-expanded', 'true');
+  }
+})();
 
 document.addEventListener('click', (event) => {
   const menuToggle = event.target.closest('[data-admin-menu]');
   if (menuToggle) {
-    setSidebar(menuToggle.getAttribute('aria-expanded') !== 'true');
+    if (isMobileAdminViewport()) {
+      const currentlyOpen = document.querySelector('[data-admin-sidebar]')?.classList.contains('open');
+      setSidebar(!currentlyOpen);
+    } else {
+      const currentlyCollapsed = document.body.classList.contains('admin-sidebar-collapsed');
+      setSidebar(currentlyCollapsed);
+    }
+    return;
+  }
+  if (event.target.closest('[data-admin-close]')) {
+    setSidebar(false);
     return;
   }
   if (event.target.closest('[data-admin-overlay]')) {
     setSidebar(false);
     return;
+  }
+  if (isMobileAdminViewport() && event.target.closest('[data-admin-sidebar] .admin-nav__link')) {
+    setSidebar(false);
   }
   const flashClose = event.target.closest('[data-flash-close]');
   if (flashClose) {

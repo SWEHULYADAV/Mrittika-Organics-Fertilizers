@@ -225,7 +225,7 @@ html[data-theme] .footer{background:var(--footer-bg)!important;padding:48px 0 24
 
 /* The admin shares the same materials but uses a denser working layout. */
 html[data-theme] .admin-sidebar{background:var(--paper-1)!important;color:var(--text)!important;border-right:1px solid var(--line)!important}
-html[data-theme] .admin-sidebar .brand__name{color:var(--text)!important;font-size:.95rem!important}
+html[data-theme] .admin-sidebar .brand__name{color:var(--text)!important;font-size:.88rem!important}
 html[data-theme] .admin-user strong{color:var(--text)!important}
 html[data-theme] .admin-sidebar .brand__tag,html[data-theme] .admin-user small{color:var(--muted)!important}
 html[data-theme] .admin-nav__group{color:var(--muted)!important;font-size:10px;font-weight:500!important;letter-spacing:.1em}

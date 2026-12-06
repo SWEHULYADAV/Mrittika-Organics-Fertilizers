@@ -278,7 +278,7 @@ html[data-theme="night"] .admin-table code {
 }
 
 /* Simplified owner workspace */
-:root { --admin-sidebar: 248px; --admin-topbar: 66px; }
+:root { --admin-sidebar: 264px; --admin-topbar: 66px; }
 .admin-sidebar { padding: .8rem; }
 .admin-sidebar .brand { min-height: 50px; }
 .admin-nav { gap: .08rem; margin-top: .8rem; }
@@ -767,3 +767,68 @@ html[data-theme="night"] .login-page { background: radial-gradient(circle at 14%
 html[data-theme="night"] .login-story { background: linear-gradient(150deg, #253c2b, #17271c 75%) !important; }
 html[data-theme="night"] .login-card { background: var(--surface-solid) !important; color: var(--text) !important; }
 html[data-theme="night"] .login-card input { background: #171f19 !important; border-color: var(--line-strong) !important; color: var(--text) !important; }
+
+/* Collapsible & dismissible admin sidebar (desktop + mobile) */
+.admin-sidebar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.admin-sidebar__head .brand {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.admin-sidebar__close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.admin-sidebar__close:hover {
+  background: var(--surface-2, rgba(24, 79, 58, 0.1));
+  border-color: var(--line-strong);
+}
+.admin-menu-toggle {
+  display: inline-grid !important;
+  place-items: center;
+  min-width: 38px;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-solid);
+  color: var(--text);
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.admin-menu-toggle:hover {
+  border-color: var(--line-strong);
+}
+@media (min-width: 901px) {
+  .admin-shell {
+    transition: grid-template-columns 180ms ease;
+  }
+  html[data-theme] body.admin-sidebar-collapsed .admin-shell,
+  body.admin-sidebar-collapsed .admin-shell {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+  html[data-theme] body.admin-sidebar-collapsed .admin-sidebar,
+  body.admin-sidebar-collapsed .admin-sidebar {
+    display: none;
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border-right: 0 !important;
+  }
+}
+
