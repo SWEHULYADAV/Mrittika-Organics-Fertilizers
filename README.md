@@ -24,6 +24,11 @@ Includes live batch-level inventory locking, public laboratory batch-report veri
 | --- | --- |
 | ![Product Detail Page](.github/images/product-detail.png) | ![Mobile Shop View](.github/images/mobile-shop.png) |
 
+### Multilingual Storefront (`English` · `ಕನ್ನಡ` · `తెలుగు`)
+| Kannada (`kn`) with Language Switcher | Telugu (`te`) Localized Storefront |
+| --- | --- |
+| ![Kannada Storefront](.github/images/lang-kannada.png) | ![Telugu Storefront](.github/images/lang-telugu.png) |
+
 ### Owner Admin Console (`/admin/login`)
 | Redesigned Split Login | Operations Dashboard |
 | --- | --- |
