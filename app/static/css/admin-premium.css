@@ -820,15 +820,17 @@ html[data-theme="night"] .login-card input { background: #171f19 !important; bor
   }
   html[data-theme] body.admin-sidebar-collapsed .admin-shell,
   body.admin-sidebar-collapsed .admin-shell {
-    grid-template-columns: 0 minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html[data-theme] body.admin-sidebar-collapsed .admin-content,
+  body.admin-sidebar-collapsed .admin-content {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
   }
   html[data-theme] body.admin-sidebar-collapsed .admin-sidebar,
   body.admin-sidebar-collapsed .admin-sidebar {
-    display: none;
-    width: 0 !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-    border-right: 0 !important;
+    display: none !important;
   }
 }
 
